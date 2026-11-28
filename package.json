@@ -1,0 +1,12 @@
+{
+  "name": "hall-effect-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HALL LAB — 基于霍尔效应的多模块应用拓展实验平台（纯前端物理实验仿真）",
+  "scripts": {
+    "test": "node tests/physics.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

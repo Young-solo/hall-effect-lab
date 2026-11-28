@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>模块二 · 角度响应（仿真） | HALL LAB</title>
+  <meta name="description" content="验证 SS49E 输出电压只对磁场法向分量敏感：U 对 cos θ 的线性拟合。">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/app.css">
+</head>
+<body data-root="../" data-page="angle" data-accent="amber">
+  <div id="site-header"></div>
+
+  <main>
+    <section class="module-hero">
+      <div class="module-hero-inner">
+        <div class="module-topline">
+          <a class="back-link" href="../index.html">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H4M8 4L4 8l4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            返回首页
+          </a>
+          <div class="crumbs">HALL LAB / <span>MODULE 02</span></div>
+        </div>
+        <div class="module-hero-grid">
+          <div>
+            <div class="module-kicker">
+              <span class="module-index">02</span>
+              <span class="chip chip-amber">仿真实验</span>
+              <span class="chip chip-mono">ANGLE SWEEP · cos θ</span>
+            </div>
+            <h1>角度响应</h1>
+            <p class="module-lead">旋转传感器，让磁场法向分量随 cos θ 改变；如果输出电压只跟着这个垂直分量走，U–cos θ 就应该是一条直线。</p>
+            <ul class="module-objectives">
+              <li>0°–90° 扫描</li>
+              <li>每角重复 3 次</li>
+              <li>U–cos θ 拟合</li>
+              <li>角度响应系数 k</li>
+              <li>仿真数据</li>
+            </ul>
+          </div>
+          <aside class="module-facts">
+            <div class="module-fact"><span>CORE RELATION</span><strong><code>U = U₀ + k·B·cos θ</code></strong></div>
+            <div class="module-fact"><span>EXPECTED DATA</span><strong class="big">10 × 3</strong><strong>个角度 × 次重复</strong></div>
+            <div class="module-fact"><span>OUTPUT</span><strong>斜率 m · k (V/T) · R² · 残差</strong></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <div class="sim-banner">
+      <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3l7.5 13h-15z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 8v4M10 14.4v.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <div><strong>仿真模块声明：</strong>注：本模块数据由计算机仿真生成，用于验证传感器只对垂直分量敏感的理论特性。报告与结论中会同步注明。</div>
+    </div>
+
+    <div class="module-workspace">
+      <div class="stepper-shell">
+        <div class="steps" data-steps role="tablist" aria-label="实验步骤"></div>
+        <div class="step-progress" aria-hidden="true"><span data-step-progress></span></div>
+      </div>
+
+      <!-- 01 -->
+      <section class="step-panel" data-step-panel="principle" id="panel-principle" role="tabpanel">
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">STEP 01 / THEORY</p>
+              <h2>实验原理</h2>
+              <p>固定磁场强度，只改变传感器感测面法线与磁场方向的夹角。</p>
+            </div>
+            <span class="chip chip-amber">仿真验证</span>
+          </div>
+          <div class="panel-body">
+            <div class="principle-grid">
+              <div class="principle-main">
+                <div class="callout callout-sim">
+                  <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3l7.5 13h-15z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 8v4M10 14.4v.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                  <div><span class="callout-title">本模块为仿真实验</span>注：本模块数据由计算机仿真生成，用于验证传感器只对垂直分量敏感的理论特性。</div>
+                </div>
+                <p>霍尔传感器只对穿过感测面的磁场法向分量响应。固定螺线管中心磁场 B，令感测面法线与 B 的夹角为 θ，则有效分量为 B cos θ：</p>
+                <div class="formula-stack">
+                  <div class="formula-card">
+                    <div class="f-label">ANGULAR RESPONSE</div>
+                    <div class="f-main">U = U₀ + k · B · cos θ</div>
+                    <div class="f-note">k 为角度响应系数；当 B 固定时，U 是 cos θ 的线性函数。</div>
+                  </div>
+                  <div class="formula-card">
+                    <div class="f-label">LINEARISED FIT</div>
+                    <div class="f-main">U = b + m · cos θ</div>
+                    <div class="f-note">最小二乘得到 m；则 k = m / B，截距 b 应接近零点 U₀。</div>
+                  </div>
+                  <div class="formula-card">
+                    <div class="f-label">BOUNDARY CHECK</div>
+                    <div class="f-main">θ = 90°　→　U ≈ U₀</div>
+                    <div class="f-note">法向分量为零时，输出回到零点；这是“只对垂直分量敏感”的直接检验。</div>
+                  </div>
+                </div>
+                <p style="font-size:12.5px;color:var(--ink-3);line-height:1.8">受仪器精度、安装误差、环境地磁场与外部电磁干扰等因素影响，角度响应的实测数据难以精准测量和保证数据稳定性。为此，本实验构建虚拟仿真平台，在可控条件下模拟角度响应过程。</p>
+              </div>
+              <aside class="principle-aside">
+                <div class="procedure-card">
+                  <h3>
+                    <svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h10v14H5z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 7h4M8 10h4M8 13h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                    实验步骤
+                  </h3>
+                  <ol class="procedure-list">
+                    <li>用螺线管中心作为近似均匀磁场，固定电流得到恒定 B。</li>
+                    <li>把传感器固定在量角器转盘上，转轴垂直于感测面法线与螺线管轴线构成的平面。</li>
+                    <li>旋转转盘，使 θ 从 0° 逐步变到 90°，保持传感器中心位于轴线上。</li>
+                    <li>记录每个角度的 U，计算 cos θ；每个角度重复 3 次取平均。</li>
+                    <li>作 U 对 cos θ 的图，线性拟合得到斜率 m 与截距 b。</li>
+                    <li>由 k = m / B 得到角度响应系数，并与标定灵敏度对照。</li>
+                  </ol>
+                </div>
+                <div class="aside-card">
+                  <h4>仿真数据的意义</h4>
+                  <p>仿真数据保留理想 cos θ 关系并叠加少量读数噪声，用于演示“理论应当是什么样”。它不能替代真实装调误差分析，报告中会显著标注。</p>
+                </div>
+                <div class="aside-card">
+                  <h4>预期检查</h4>
+                  <ul>
+                    <li>R² 应大于 0.98。</li>
+                    <li>90° 输出应与 U₀ 接近。</li>
+                    <li>k 应与模块一灵敏度同量级。</li>
+                  </ul>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 -->
+      <section class="step-panel" data-step-panel="data" id="panel-data" role="tabpanel" hidden>
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">STEP 02 / SIMULATED DATA</p>
+              <h2>仿真数据录入</h2>
+              <p>可以保留相同角度多次读数（平台按角度平均），也可以直接录入每个角度的平均值。所有修改自动保存。</p>
+            </div>
+            <span class="chip chip-amber" id="ang-data-status">未分析</span>
+          </div>
+          <div class="panel-body">
+            <div class="field-section">
+              <div class="field-section-title"><span class="num">A</span>固定条件与读数参数</div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="ang-b">固定磁感应强度 B</label>
+                  <div class="input-wrap has-suffix"><input id="ang-b" type="number" inputmode="decimal" step="0.1" min="0.1" data-bind="angle.B"><span class="suffix">mT</span></div>
+                </div>
+                <div class="field">
+                  <label for="ang-u0">零点参考 U₀</label>
+                  <div class="input-wrap has-suffix"><input id="ang-u0" type="number" inputmode="decimal" step="0.1" data-bind="angle.u0"><span class="suffix">mV</span></div>
+                </div>
+                <div class="field">
+                  <label for="ang-ares">角度分辨率</label>
+                  <div class="input-wrap has-suffix"><input id="ang-ares" type="number" inputmode="decimal" step="0.1" min="0" data-bind="angle.angleRes"><span class="suffix">°</span></div>
+                </div>
+                <div class="field">
+                  <label for="ang-res">电压分辨率</label>
+                  <div class="input-wrap has-suffix"><input id="ang-res" type="number" inputmode="decimal" step="0.1" min="0" data-bind="angle.resolution"><span class="suffix">mV</span></div>
+                </div>
+                <div class="field">
+                  <label for="ang-brel">B 的相对不确定度</label>
+                  <div class="input-wrap has-suffix"><input id="ang-brel" type="number" inputmode="decimal" step="0.1" min="0" data-bind="angle.fieldRel"><span class="suffix">%</span></div>
+                </div>
+              </div>
+              <div class="callout callout-info" style="margin-bottom:0">
+                <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v5M10 6.2v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <div>若同一角度录入多行，平台先求平均与标准差，再用平均值参与拟合；原始行全部保留在报告数据表中。</div>
+              </div>
+            </div>
+
+            <div class="field-section">
+              <div class="section-subhead">
+                <h3>角度—电压读数</h3>
+                <p>θ ∈ [0°, 90°] · 可重复录入</p>
+              </div>
+              <div id="angle-table"></div>
+              <p class="table-footnote">演示数据按 10° 间隔、每角 3 次重复生成；你也可以直接粘贴真实仿真输出或其他角度序列。</p>
+            </div>
+          </div>
+          <div class="panel-foot">
+            <span class="hint">仿真模块 · 数据自动保存 · 报告中自动附仿真声明</span>
+            <button type="button" class="btn btn-primary" data-goto="analysis">下一步：自动分析
+              <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 -->
+      <section class="step-panel" data-step-panel="analysis" id="panel-analysis" role="tabpanel" hidden>
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">STEP 03 / ANALYSIS</p>
+              <h2>自动分析</h2>
+              <p>按角度平均原始读数，拟合 U = b + m·cos θ，并计算 k 与不确定度。</p>
+            </div>
+            <span class="chip chip-amber">仿真 · 理论验证</span>
+          </div>
+          <div class="panel-body">
+            <div class="analysis-toolbar">
+              <div class="lead">
+                <span class="lead-icon">
+                  <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16V4M3 16h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M6 13l3.5-4.5 2.5 1.8L16 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <div><strong>拟合 U–cos θ</strong><span>输出斜率、k、R² 与角度/电压分辨率的 B 类不确定度</span></div>
+              </div>
+              <div class="tools">
+                <input id="batch-label" class="batch-label-input" type="text" placeholder="批次名称（可选）" aria-label="批次名称">
+                <button id="btn-save-batch" class="btn btn-ghost" type="button" disabled>保存为批次</button>
+                <button id="btn-analyze" class="btn btn-primary" type="button">开始分析</button>
+              </div>
+            </div>
+            <div id="analysis-error" hidden></div>
+            <div id="analysis-stale" hidden></div>
+            <div id="analysis-results"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 -->
+      <section class="step-panel" data-step-panel="batches" id="panel-batches" role="tabpanel" hidden>
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">STEP 04 / SIMULATION BATCHES</p>
+              <h2>多次仿真对比</h2>
+              <p>比较不同仿真批次的 k、R² 与拟合零点，观察读数噪声对角度响应的影响。</p>
+            </div>
+            <span class="chip chip-mono">MAX 8 BATCHES</span>
+          </div>
+          <div class="panel-body"><div id="batch-area"></div></div>
+        </div>
+      </section>
+
+      <!-- 05 -->
+      <section class="step-panel" data-step-panel="report" id="panel-report" role="tabpanel" hidden>
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">STEP 05 / REPORT</p>
+              <h2>仿真实验报告</h2>
+              <p>报告会显著注明“数据由计算机仿真生成”，并附上拟合图、平均表与不确定度。</p>
+            </div>
+            <span class="chip chip-amber">含仿真声明</span>
+          </div>
+          <div class="panel-body">
+            <div class="report-layout">
+              <div>
+                <div class="report-meta-grid">
+                  <div class="field"><label for="rep-operator">实验人</label><input id="rep-operator" type="text" data-bind="profile.operator" placeholder="姓名"></div>
+                  <div class="field"><label for="rep-group">小组</label><input id="rep-group" type="text" data-bind="profile.group" placeholder="班级 / 小组"></div>
+                  <div class="field"><label for="rep-date">实验日期</label><input id="rep-date" type="date" data-bind="profile.date"></div>
+                  <div class="field"><label for="rep-device">仪器 / 平台编号</label><input id="rep-device" type="text" data-bind="profile.device" placeholder="可选"></div>
+                </div>
+                <div class="field" style="margin-top:14px">
+                  <label for="rep-notes">实验备注</label>
+                  <textarea id="rep-notes" class="textarea report-notes" data-bind="profile.notes" placeholder="可记录仿真参数、角度设置与异常现象。"></textarea>
+                </div>
+                <div class="report-actions">
+                  <button id="btn-generate-report" class="btn btn-primary" type="button">生成实验报告</button>
+                  <button id="btn-preview-report" class="btn btn-ghost" type="button" disabled>预览</button>
+                  <button id="btn-download-md" class="btn btn-ghost" type="button" disabled>下载 .md</button>
+                  <button id="btn-download-zip" class="btn btn-ghost" type="button" disabled>下载报告包 .zip</button>
+                  <button id="btn-delete-report" class="btn btn-ghost btn-subtle-danger" type="button">删除报告</button>
+                </div>
+                <p class="report-hint">报告中的拟合图为生成时快照；修改数据后请重新分析与重新生成。</p>
+              </div>
+              <aside class="report-status-card">
+                <h3>报告状态</h3>
+                <p>仿真声明会出现在报告顶部与结论中。</p>
+                <div class="report-status-body" id="report-status"></div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/physics.js"></script>
+  <script src="../assets/js/store.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/charts.js"></script>
+  <script src="../assets/js/report.js"></script>
+  <script src="../assets/js/site.js"></script>
+  <script src="../assets/js/module-base.js"></script>
+  <script src="../assets/js/modules/angle.js"></script>
+</body>
+</html>

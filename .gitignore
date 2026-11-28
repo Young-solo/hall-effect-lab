@@ -1,0 +1,12 @@
+# local test / screenshot harness
+_tools/
+node_modules/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# optional workspace exports
+data/hall-workspace.json
+data/reports/

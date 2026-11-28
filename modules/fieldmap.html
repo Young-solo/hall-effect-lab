@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>模块五 · 永磁体二维磁场可视化 | HALL LAB</title>
+  <meta name="description" content="二维扫描永磁体磁场，绘制热图、等值线、梯度场与轴线 B–r 曲线。">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/app.css">
+</head>
+<body data-root="../" data-page="fieldmap" data-accent="orange">
+  <div id="site-header"></div>
+
+  <main>
+    <section class="module-hero">
+      <div class="module-hero-inner">
+        <div class="module-topline">
+          <a class="back-link" href="../index.html">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H4M8 4L4 8l4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            返回首页
+          </a>
+          <div class="crumbs">HALL LAB / <span>MODULE 05</span></div>
+        </div>
+        <div class="module-hero-grid">
+          <div>
+            <div class="module-kicker">
+              <span class="module-index">05</span>
+              <span class="chip chip-orange">可视化展示</span>
+              <span class="chip chip-mono">2-D SCAN · FIELD MAP</span>
+            </div>
+            <h1>永磁体二维磁场可视化</h1>
+            <p class="module-lead">把 130 个点的电压读数铺成一张磁场地图：热图看强弱、等值线看形状、梯度看变化方向，再用一条轴线读出衰减曲线。</p>
+            <ul class="module-objectives">
+              <li>2 cm + 1 cm 网格</li>
+              <li>120–150 个测点</li>
+              <li>热图 / 等值线</li>
+              <li>梯度场</li>
+              <li>B–r 曲线</li>
+            </ul>
+          </div>
+          <aside class="module-facts">
+            <div class="module-fact"><span>CORE RELATION</span><strong><code>B(x,y) = (U − U₀)/S</code></strong></div>
+            <div class="module-fact"><span>EXPECTED DATA</span><strong class="big">120–150</strong><strong>个扫描点</strong></div>
+            <div class="module-fact"><span>OUTPUT</span><strong>4 种图表 · 点击读数 · PNG/SVG</strong></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <div class="module-workspace">
+      <div class="stepper-shell">
+        <div class="steps" data-steps role="tablist" aria-label="实验步骤"></div>
+        <div class="step-progress" aria-hidden="true"><span data-step-progress></span></div>
+      </div>
+
+      <!-- 01 -->
+      <section class="step-panel" data-step-panel="principle" id="panel-principle" role="tabpanel">
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">STEP 01 / THEORY &amp; SCAN PLAN</p>
+              <h2>实验原理</h2>
+              <p>逐点测量电压，换算为 B(x,y)，再用插值与梯度重建磁场分布。</p>
+            </div>
+            <span class="chip chip-orange">二维扫描</span>
+          </div>
+          <div class="panel-body">
+            <div class="principle-grid">
+              <div class="principle-main">
+                <p>保持传感器感测面与坐标纸平行、扫描高度不变，在网格点上记录电压；用模块一的 S 与 U₀ 逐点换算磁感应强度：</p>
+                <div class="formula-stack">
+                  <div class="formula-card">
+                    <div class="f-label">POINT CONVERSION</div>
+                    <div class="f-main">B(x, y) = (U(x, y) − U₀) / S</div>
+                    <div class="f-note">U、U₀ 用 mV，S 用 mV/mT，得到 B 的单位 mT。</div>
+                  </div>
+                  <div class="formula-card">
+                    <div class="f-label">GRADIENT</div>
+                    <div class="f-main">∇B = (∂B/∂x, ∂B/∂y)</div>
+                    <div class="f-note">平台用测点的局部加权平面拟合估计梯度，单位 mT/cm；箭头指向 B 增长最快的方向。</div>
+                  </div>
+                  <div class="formula-card">
+                    <div class="f-label">CONTOUR</div>
+                    <div class="f-main">B(x, y) = const</div>
+                    <div class="f-note">等值线由 Marching Squares 在插值网格上提取，零等值线加粗显示极性过渡。</div>
+                  </div>
+                </div>
+                <div class="callout callout-info">
+                  <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v5M10 6.2v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  <div><span class="callout-title">插值是展示工具</span>平台用反距离加权（最近 16 点）生成连续图面；测点处保留原始读数。热图与等值线不应被当作未测区域的精确值。</div>
+                </div>
+              </div>
+              <aside class="principle-aside">
+                <div class="procedure-card">
+                  <h3>
+                    <svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h10v14H5z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 7h4M8 10h4M8 13h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                    扫描步骤
+                  </h3>
+                  <ol class="procedure-list">
+                    <li>A3 坐标纸铺桌面，磁铁放在坐标纸上并记录朝向。</li>
+                    <li>传感器感测面朝磁铁，保持与磁铁高度同一水平面。</li>
+                    <li>先按 <strong>2 cm</strong> 网格扫描 20 cm × 15 cm 区域（约 88 点）。</li>
+                    <li>在磁铁附近 10 cm × 10 cm 区域用 <strong>1 cm</strong> 网格加密（约 30–50 点），总点数 120–150。</li>
+                    <li>每点等待读数稳定约 3 s；记录 (x, y, U)。</li>
+                    <li>用标定曲线换算 B，再生成热图、等值线、梯度图与轴线 B–r。</li>
+                  </ol>
+                </div>
+                <div class="aside-card">
+                  <h4>扫描质量的关键</h4>
+                  <ul>
+                    <li>高度一致：B 随 z 快速衰减，高度误差会被误读为平面分布。</li>
+                    <li>坐标对齐：磁铁中心与坐标原点固定。</li>
+                    <li>读数稳定：等待 3 s，避免手持磁铁靠近。</li>
+                  </ul>
+                </div>
+                <div class="aside-card">
+                  <h4>平台提供</h4>
+                  <p>四种视图、悬停插值读数、点击固定标记、方向键微调、PNG/SVG 下载，以及 120–150 点的批量粘贴。</p>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 -->
+      <section class="step-panel" data-step-panel="data" id="panel-data" role="tabpanel" hidden>
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">STEP 02 / SCAN DATA</p>
+              <h2>扫描数据录入</h2>
+              <p>坐标以磁铁中心或坐标纸原点为原点，单位 cm；电压单位 mV。支持从 Excel 批量粘贴。</p>
+            </div>
+            <span class="chip chip-orange" id="map-data-status">未分析</span>
+          </div>
+          <div class="panel-body">
+            <div class="field-section">
+              <div class="field-section-title"><span class="num">A</span>标定来源与读数分辨率</div>
+              <label class="choice-card" style="margin-bottom:12px">
+                <input type="checkbox" data-bind="fieldmap.useCalibration" id="map-use-cal">
+                <div>
+                  <strong>使用模块一“传感器零点与标定”的 S 与 U₀</strong>
+                  <span>未完成模块一时可取消勾选，手工输入 S、U₀ 及灵敏度相对不确定度。</span>
+                </div>
+              </label>
+              <div id="map-calib-summary" class="callout callout-info" style="margin-top:0"></div>
+              <div id="map-manual" hidden>
+                <div class="form-grid">
+                  <div class="field"><label for="map-s">灵敏度 S</label><div class="input-wrap has-suffix"><input id="map-s" type="number" inputmode="decimal" step="0.1" min="0.001" data-bind="fieldmap.manual.S"><span class="suffix">mV/mT</span></div></div>
+                  <div class="field"><label for="map-u0">零点 U₀</label><div class="input-wrap has-suffix"><input id="map-u0" type="number" inputmode="decimal" step="0.1" data-bind="fieldmap.manual.U0"><span class="suffix">mV</span></div></div>
+                  <div class="field"><label for="map-srel">S 的相对不确定度</label><div class="input-wrap has-suffix"><input id="map-srel" type="number" inputmode="decimal" step="0.1" min="0" data-bind="fieldmap.manual.uSRel"><span class="suffix">%</span></div></div>
+                </div>
+              </div>
+              <div class="form-grid" style="margin-top:14px">
+                <div class="field"><label for="map-res">本次读数分辨率</label><div class="input-wrap has-suffix"><input id="map-res" type="number" inputmode="decimal" step="0.1" min="0" data-bind="fieldmap.resolution"><span class="suffix">mV</span></div></div>
+                <div class="field"><label for="map-gridw">插值网格宽度</label><div class="input-wrap has-suffix"><input id="map-gridw" type="number" inputmode="numeric" step="2" min="20" max="140" data-bind="fieldmap.settings.gridW"><span class="suffix">节点</span></div></div>
+                <div class="field"><label for="map-gridh">插值网格高度</label><div class="input-wrap has-suffix"><input id="map-gridh" type="number" inputmode="numeric" step="2" min="20" max="140" data-bind="fieldmap.settings.gridH"><span class="suffix">节点</span></div></div>
+              </div>
+            </div>
+
+            <div class="field-section">
+              <div class="section-subhead">
+                <h3>二维扫描点 (x, y, U)</h3>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-grid-gen">生成坐标网格</button>
+              </div>
+              <div id="map-table"></div>
+              <p class="table-footnote">演示数据约 131 点（2 cm 粗扫 + 1 cm 加密）；可整列粘贴 Excel 的 x、y、U 三列。空白 U 行不会参与分析。</p>
+            </div>
+          </div>
+          <div class="panel-foot">
+            <span class="hint">数据自动保存；色阶、轴线等视图设置可在分析页调整。</span>
+            <button type="button" class="btn btn-primary" data-goto="analysis">下一步：自动分析
+              <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 -->
+      <section class="step-panel" data-step-panel="analysis" id="panel-analysis" role="tabpanel" hidden>
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">STEP 03 / FIELD MAPS</p>
+              <h2>自动分析</h2>
+              <p>换算 B(x,y)，重建网格，生成四种视图与交互读数。</p>
+            </div>
+            <span class="chip chip-orange">4 种视图</span>
+          </div>
+          <div class="panel-body">
+            <div class="analysis-toolbar">
+              <div class="lead">
+                <span class="lead-icon">
+                  <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8h16M4 12h16M8 4v16M12 4v16" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5 16c2.5-7 4.5 2 9-3s3-4 5-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </span>
+                <div><strong>生成二维磁场图</strong><span>热图、等值线、梯度、B–r 曲线</span></div>
+              </div>
+              <div class="tools">
+                <input id="batch-label" class="batch-label-input" type="text" placeholder="批次名称（可选）" aria-label="批次名称">
+                <button id="btn-save-batch" class="btn btn-ghost" type="button" disabled>保存为批次</button>
+                <button id="btn-analyze" class="btn btn-primary" type="button">开始分析</button>
+              </div>
+            </div>
+            <div id="analysis-error" hidden></div>
+            <div id="analysis-stale" hidden></div>
+            <div id="analysis-results"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 -->
+      <section class="step-panel" data-step-panel="batches" id="panel-batches" role="tabpanel" hidden>
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">STEP 04 / SCAN BATCHES</p>
+              <h2>多次扫描对比</h2>
+              <p>比较不同扫描批次的点数、磁场范围、平均幅值与最大梯度。</p>
+            </div>
+            <span class="chip chip-mono">MAX 8 BATCHES</span>
+          </div>
+          <div class="panel-body"><div id="batch-area"></div></div>
+        </div>
+      </section>
+
+      <!-- 05 -->
+      <section class="step-panel" data-step-panel="report" id="panel-report" role="tabpanel" hidden>
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">STEP 05 / REPORT</p>
+              <h2>实验报告</h2>
+              <p>将四张图、扫描数据、统计量与可视化局限一并写进报告。</p>
+            </div>
+            <span class="chip chip-orange">4 图 + 原始表</span>
+          </div>
+          <div class="panel-body">
+            <div class="report-layout">
+              <div>
+                <div class="report-meta-grid">
+                  <div class="field"><label for="rep-operator">实验人</label><input id="rep-operator" type="text" data-bind="profile.operator" placeholder="姓名"></div>
+                  <div class="field"><label for="rep-group">小组</label><input id="rep-group" type="text" data-bind="profile.group" placeholder="班级 / 小组"></div>
+                  <div class="field"><label for="rep-date">实验日期</label><input id="rep-date" type="date" data-bind="profile.date"></div>
+                  <div class="field"><label for="rep-device">仪器编号</label><input id="rep-device" type="text" data-bind="profile.device" placeholder="可选"></div>
+                </div>
+                <div class="field" style="margin-top:14px">
+                  <label for="rep-notes">实验备注</label>
+                  <textarea id="rep-notes" class="textarea report-notes" data-bind="profile.notes" placeholder="可记录磁铁朝向、扫描高度、坐标纸编号等。"></textarea>
+                </div>
+                <div class="report-actions">
+                  <button id="btn-generate-report" class="btn btn-primary" type="button">生成实验报告</button>
+                  <button id="btn-preview-report" class="btn btn-ghost" type="button" disabled>预览</button>
+                  <button id="btn-download-md" class="btn btn-ghost" type="button" disabled>下载 .md</button>
+                  <button id="btn-download-zip" class="btn btn-ghost" type="button" disabled>下载报告包 .zip</button>
+                  <button id="btn-delete-report" class="btn btn-ghost btn-subtle-danger" type="button">删除报告</button>
+                </div>
+                <p class="report-hint">报告包会包含 3 张 PNG、1 张 SVG 与原始 CSV；体积较大时会提示存储空间。</p>
+              </div>
+              <aside class="report-status-card">
+                <h3>报告状态</h3>
+                <p>报告会注明插值与扫描高度带来的局限。</p>
+                <div class="report-status-body" id="report-status"></div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/physics.js"></script>
+  <script src="../assets/js/store.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/charts.js"></script>
+  <script src="../assets/js/report.js"></script>
+  <script src="../assets/js/site.js"></script>
+  <script src="../assets/js/module-base.js"></script>
+  <script src="../assets/js/modules/fieldmap.js"></script>
+</body>
+</html>

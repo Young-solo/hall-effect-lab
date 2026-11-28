@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>模块四 · 磁极识别 | HALL LAB</title>
+  <meta name="description" content="利用 SS49E 输出电压增量的正负判断永磁体 N / S 极，并统计重复判定的一致性。">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/app.css">
+</head>
+<body data-root="../" data-page="polarity" data-accent="violet">
+  <div id="site-header"></div>
+
+  <main>
+    <section class="module-hero">
+      <div class="module-hero-inner">
+        <div class="module-topline">
+          <a class="back-link" href="../index.html">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H4M8 4L4 8l4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            返回首页
+          </a>
+          <div class="crumbs">HALL LAB / <span>MODULE 04</span></div>
+        </div>
+        <div class="module-hero-grid">
+          <div>
+            <div class="module-kicker">
+              <span class="module-index">04</span>
+              <span class="chip chip-violet">非接触应用</span>
+              <span class="chip chip-mono">POLARITY · ΔU SIGN</span>
+            </div>
+            <h1>磁极识别</h1>
+            <p class="module-lead">把 N 极和 S 极以相同距离靠近感测面，电压增量的正负号就会反转。简单，但前提是零点、距离与姿态都保持一致。</p>
+            <ul class="module-objectives">
+              <li>零点重复测量</li>
+              <li>ΔU 正负号</li>
+              <li>N / S 判定</li>
+              <li>重复一致性</li>
+              <li>变化显著性</li>
+            </ul>
+          </div>
+          <aside class="module-facts">
+            <div class="module-fact"><span>CORE RELATION</span><strong><code>ΔU = U − U₀</code></strong></div>
+            <div class="module-fact"><span>EXPECTED DATA</span><strong class="big">3+</strong><strong>组 N / S 重复测量</strong></div>
+            <div class="module-fact"><span>OUTPUT</span><strong>ΔU<sub>N</sub> · ΔU<sub>S</sub> · 判定 · 一致率</strong></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <div class="module-workspace">
+      <div class="stepper-shell">
+        <div class="steps" data-steps role="tablist" aria-label="实验步骤"></div>
+        <div class="step-progress" aria-hidden="true"><span data-step-progress></span></div>
+      </div>
+
+      <!-- 01 -->
+      <section class="step-panel" data-step-panel="principle" id="panel-principle" role="tabpanel">
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">STEP 01 / THEORY</p>
+              <h2>实验原理</h2>
+              <p>用电压相对零点的变化极性，判断磁场法向分量的方向。</p>
+            </div>
+            <span class="chip chip-violet">正负号判据</span>
+          </div>
+          <div class="panel-body">
+            <div class="principle-grid">
+              <div class="principle-main">
+                <p>SS49E 的输出围绕零点 U₀ 随磁场法向分量线性变化。把 N 极与 S 极分别垂直靠近感测面时，磁场方向反转，输出增量符号也随之反转：</p>
+                <div class="formula-stack">
+                  <div class="formula-card">
+                    <div class="f-label">VOLTAGE INCREMENT</div>
+                    <div class="f-main">ΔU<sub>N</sub> = U<sub>N</sub> − U₀　　ΔU<sub>S</sub> = U<sub>S</sub> − U₀</div>
+                    <div class="f-note">U₀ 必须在无磁环境中测量；每次移开磁铁后等待输出恢复。</div>
+                  </div>
+                  <div class="formula-card">
+                    <div class="f-label">VERDICT</div>
+                    <div class="f-main">ΔU &gt; 0 → 电压升高 → N 极</div>
+                    <div class="f-main" style="font-size:13px;margin-top:4px">ΔU &lt; 0 → 电压降低 → S 极</div>
+                    <div class="f-note">判据成立的前提是感测面朝向、靠近方向与距离保持一致。</div>
+                  </div>
+                  <div class="formula-card">
+                    <div class="f-label">SIGNIFICANCE</div>
+                    <div class="f-main">|ΔU| &gt; 2u<sub>C</sub>(ΔU) → 判定显著</div>
+                    <div class="f-note">否则只能记为“变化不显著”，应增加重复次数或缩短距离。</div>
+                  </div>
+                </div>
+                <div class="callout callout-info">
+                  <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v5M10 6.2v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  <div><span class="callout-title">注意参照系</span>这是相对判定：传感器朝向翻转时，N/S 的符号也会翻转。若磁铁本身未标注极性，应先用已知磁铁或霍尔探头方向建立参照。</div>
+                </div>
+              </div>
+              <aside class="principle-aside">
+                <div class="procedure-card">
+                  <h3>
+                    <svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h10v14H5z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 7h4M8 10h4M8 13h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                    实验步骤
+                  </h3>
+                  <ol class="procedure-list">
+                    <li>无磁铁靠近时，给传感器通电，记录零点 U₀。</li>
+                    <li>将条形磁铁标定为 N 极的一端垂直靠近感测面，保持固定小距离（约 1 cm），读 U_N。</li>
+                    <li>移开磁铁，等待输出恢复 U₀；换 S 极以相同距离靠近，读 U_S。</li>
+                    <li>计算 ΔU_N 与 ΔU_S，比较正负号。</li>
+                    <li>重复 3 次以上，观察判定规律是否稳定。</li>
+                    <li>平台汇总均值、标准差、显著性与一致率。</li>
+                  </ol>
+                </div>
+                <div class="aside-card">
+                  <h4>读数的三个前提</h4>
+                  <ul>
+                    <li>零点在无磁环境中测得。</li>
+                    <li>N/S 靠近距离相同。</li>
+                    <li>感测面朝向不变，磁铁垂直接近。</li>
+                  </ul>
+                </div>
+                <div class="aside-card">
+                  <h4>平台会给出什么</h4>
+                  <p>逐组判定、平均 ΔU ± 扩展不确定度、符号一致率与显著性判断，帮助你区分“真实反转”与“读数抖动”。</p>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 -->
+      <section class="step-panel" data-step-panel="data" id="panel-data" role="tabpanel" hidden>
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">STEP 02 / RAW DATA</p>
+              <h2>数据录入</h2>
+              <p>先录入零点重复读数，再按组录入 N 极与 S 极电压；距离可选填。</p>
+            </div>
+            <span class="chip chip-violet" id="pol-data-status">未分析</span>
+          </div>
+          <div class="panel-body">
+            <div class="field-section">
+              <div class="field-section-title"><span class="num">A</span>读数参数</div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="pol-res">万用表分辨率</label>
+                  <div class="input-wrap has-suffix"><input id="pol-res" type="number" inputmode="decimal" step="0.1" min="0" data-bind="polarity.resolution"><span class="suffix">mV</span></div>
+                  <span class="help">B 类不确定度 a/√3。</span>
+                </div>
+              </div>
+            </div>
+            <div class="field-section">
+              <div class="section-subhead">
+                <h3>零点电压 U₀</h3>
+                <p>无磁环境 · 建议 5 次</p>
+              </div>
+              <div id="pol-u0-table"></div>
+            </div>
+            <div class="field-section">
+              <div class="section-subhead">
+                <h3>N / S 极响应（按组）</h3>
+                <p>同一组尽量使用相同距离与姿态</p>
+              </div>
+              <div id="pol-table"></div>
+              <p class="table-footnote">N 极与 S 极电压成对录入；平台按组计算 ΔU，并给出逐组判定。距离为选填，用于报告记录。</p>
+            </div>
+          </div>
+          <div class="panel-foot">
+            <span class="hint">数据自动保存；重复组数建议不少于 3 组。</span>
+            <button type="button" class="btn btn-primary" data-goto="analysis">下一步：自动分析
+              <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 -->
+      <section class="step-panel" data-step-panel="analysis" id="panel-analysis" role="tabpanel" hidden>
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">STEP 03 / ANALYSIS</p>
+              <h2>自动分析</h2>
+              <p>计算 ΔU、判定符号、检验显著性与重复一致性。</p>
+            </div>
+            <span class="chip chip-violet">N / S 判定</span>
+          </div>
+          <div class="panel-body">
+            <div class="analysis-toolbar">
+              <div class="lead">
+                <span class="lead-icon">
+                  <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V4M6 8l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </span>
+                <div><strong>比较 ΔU 的正负与显著性</strong><span>输出 N/S 判定、一致率与误差棒</span></div>
+              </div>
+              <div class="tools">
+                <input id="batch-label" class="batch-label-input" type="text" placeholder="批次名称（可选）" aria-label="批次名称">
+                <button id="btn-save-batch" class="btn btn-ghost" type="button" disabled>保存为批次</button>
+                <button id="btn-analyze" class="btn btn-primary" type="button">开始分析</button>
+              </div>
+            </div>
+            <div id="analysis-error" hidden></div>
+            <div id="analysis-stale" hidden></div>
+            <div id="analysis-results"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 -->
+      <section class="step-panel" data-step-panel="batches" id="panel-batches" role="tabpanel" hidden>
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">STEP 04 / REPEATABILITY</p>
+              <h2>多次试验对比</h2>
+              <p>比较不同批次的 ΔU_N、ΔU_S 与判定一致率，观察距离/姿态变化的影响。</p>
+            </div>
+            <span class="chip chip-mono">MAX 8 BATCHES</span>
+          </div>
+          <div class="panel-body"><div id="batch-area"></div></div>
+        </div>
+      </section>
+
+      <!-- 05 -->
+      <section class="step-panel" data-step-panel="report" id="panel-report" role="tabpanel" hidden>
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">STEP 05 / REPORT</p>
+              <h2>实验报告</h2>
+              <p>汇总零点、ΔU、逐组判定与一致率，附误差棒图。</p>
+            </div>
+            <span class="chip chip-violet">自动汇总</span>
+          </div>
+          <div class="panel-body">
+            <div class="report-layout">
+              <div>
+                <div class="report-meta-grid">
+                  <div class="field"><label for="rep-operator">实验人</label><input id="rep-operator" type="text" data-bind="profile.operator" placeholder="姓名"></div>
+                  <div class="field"><label for="rep-group">小组</label><input id="rep-group" type="text" data-bind="profile.group" placeholder="班级 / 小组"></div>
+                  <div class="field"><label for="rep-date">实验日期</label><input id="rep-date" type="date" data-bind="profile.date"></div>
+                  <div class="field"><label for="rep-device">仪器编号</label><input id="rep-device" type="text" data-bind="profile.device" placeholder="可选"></div>
+                </div>
+                <div class="field" style="margin-top:14px">
+                  <label for="rep-notes">实验备注</label>
+                  <textarea id="rep-notes" class="textarea report-notes" data-bind="profile.notes" placeholder="可记录磁铁编号、距离、环境干扰等。"></textarea>
+                </div>
+                <div class="report-actions">
+                  <button id="btn-generate-report" class="btn btn-primary" type="button">生成实验报告</button>
+                  <button id="btn-preview-report" class="btn btn-ghost" type="button" disabled>预览</button>
+                  <button id="btn-download-md" class="btn btn-ghost" type="button" disabled>下载 .md</button>
+                  <button id="btn-download-zip" class="btn btn-ghost" type="button" disabled>下载报告包 .zip</button>
+                  <button id="btn-delete-report" class="btn btn-ghost btn-subtle-danger" type="button">删除报告</button>
+                </div>
+                <p class="report-hint">报告会注明判据前提，避免把相对判定误读为绝对磁极标定。</p>
+              </div>
+              <aside class="report-status-card">
+                <h3>报告状态</h3>
+                <p>报告包含逐组符号判定与一致率统计。</p>
+                <div class="report-status-body" id="report-status"></div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/physics.js"></script>
+  <script src="../assets/js/store.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/charts.js"></script>
+  <script src="../assets/js/report.js"></script>
+  <script src="../assets/js/site.js"></script>
+  <script src="../assets/js/module-base.js"></script>
+  <script src="../assets/js/modules/polarity.js"></script>
+</body>
+</html>

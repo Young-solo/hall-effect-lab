@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>模块三 · 非接触电流测量 | HALL LAB</title>
+  <meta name="description" content="由标定曲线反推螺线管电流，与标准电流比较，计算相对误差与传播不确定度。">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/app.css">
+</head>
+<body data-root="../" data-page="current" data-accent="aqua">
+  <div id="site-header"></div>
+
+  <main>
+    <section class="module-hero">
+      <div class="module-hero-inner">
+        <div class="module-topline">
+          <a class="back-link" href="../index.html">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H4M8 4L4 8l4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            返回首页
+          </a>
+          <div class="crumbs">HALL LAB / <span>MODULE 03</span></div>
+        </div>
+        <div class="module-hero-grid">
+          <div>
+            <div class="module-kicker">
+              <span class="module-index">03</span>
+              <span class="chip chip-aqua">非接触应用</span>
+              <span class="chip chip-mono">B → I · CALIBRATED</span>
+            </div>
+            <h1>非接触电流测量</h1>
+            <p class="module-lead">不把表笔串进电路，只把传感器放在螺线管中心：由标定曲线读出磁场，再反推线圈电流。理想情况下，反推值对标准值应是一条斜率为 1 的直线。</p>
+            <ul class="module-objectives">
+              <li>调用模块一 S / U₀</li>
+              <li>反推电流</li>
+              <li>绝对 / 相对误差</li>
+              <li>斜率 1 检验</li>
+              <li>系统偏差说明</li>
+            </ul>
+          </div>
+          <aside class="module-facts">
+            <div class="module-fact"><span>CORE RELATION</span><strong><code>I = B·L / (μ₀N)</code></strong></div>
+            <div class="module-fact"><span>EXPECTED DATA</span><strong class="big">5+</strong><strong>个标准电流点</strong></div>
+            <div class="module-fact"><span>OUTPUT</span><strong>相对误差 · 拟合斜率 · u<sub>C</sub>(I)</strong></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <div class="module-workspace">
+      <div class="stepper-shell">
+        <div class="steps" data-steps role="tablist" aria-label="实验步骤"></div>
+        <div class="step-progress" aria-hidden="true"><span data-step-progress></span></div>
+      </div>
+
+      <!-- 01 -->
+      <section class="step-panel" data-step-panel="principle" id="panel-principle" role="tabpanel">
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">STEP 01 / THEORY</p>
+              <h2>实验原理</h2>
+              <p>用磁场作为“中间量”，把电压读数换算成电流。</p>
+            </div>
+            <span class="chip chip-aqua">标定链应用</span>
+          </div>
+          <div class="panel-body">
+            <div class="principle-grid">
+              <div class="principle-main">
+                <p>由模块一得到 S 与 U₀ 后，任意一次电压读数都可以换算为螺线管中心磁场；再由长螺线管中心场公式反解电流：</p>
+                <div class="formula-stack">
+                  <div class="formula-card">
+                    <div class="f-label">FROM VOLTAGE TO FIELD</div>
+                    <div class="f-main">B = (U − U₀) / S</div>
+                    <div class="f-note">U 与 U₀ 单位 mV，S 单位 mV/mT，得到 B 的单位 mT。</div>
+                  </div>
+                  <div class="formula-card">
+                    <div class="f-label">FROM FIELD TO CURRENT</div>
+                    <div class="f-main">I<sub>反推</sub> = (B · L) / (μ₀ · N)</div>
+                    <div class="f-note">L 用米、B 用特斯拉；μ₀ = 4π×10⁻⁷ T·m/A。</div>
+                  </div>
+                  <div class="formula-card">
+                    <div class="f-label">RELATIVE ERROR</div>
+                    <div class="f-main">δ = |I<sub>反推</sub> − I<sub>标准</sub>| / I<sub>标准</sub> × 100%</div>
+                    <div class="f-note">同时给出平均、最大相对误差与均方根误差。</div>
+                  </div>
+                </div>
+                <div class="callout callout-info">
+                  <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v5M10 6.2v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  <div><span class="callout-title">模型一致性</span>若模块一采用有限长修正，而本模块按长螺线管公式反演，会有一个可预测的偏低偏差。平台会计算并解释它，而不是把它藏起来。</div>
+                </div>
+              </div>
+              <aside class="principle-aside">
+                <div class="procedure-card">
+                  <h3>
+                    <svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h10v14H5z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 7h4M8 10h4M8 13h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                    实验步骤
+                  </h3>
+                  <ol class="procedure-list">
+                    <li>完成模块一标定，或在参数区手工输入 S、U₀、N、L、D。</li>
+                    <li>螺线管串限流电阻与万用表电流档，改变标准电流 I。</li>
+                    <li>传感器固定在螺线管中心，记录每个电流下的输出电压 U。</li>
+                    <li>由标定曲线算 B，再反推 I；与标准电流比较。</li>
+                    <li>计算绝对误差、相对误差与传播不确定度。</li>
+                    <li>作 I反推–I标准 图，检验斜率是否接近 1。</li>
+                  </ol>
+                </div>
+                <div class="aside-card">
+                  <h4>为什么能“非接触”</h4>
+                  <p>电流不流入测量电路，传感器只感受线圈产生的磁场。代价是测量准确度依赖标定与环境稳定性，零点漂移会直接变成电流误差。</p>
+                </div>
+                <div class="aside-card">
+                  <h4>安全与稳定</h4>
+                  <ul>
+                    <li>电流档必须串联，先断电接线再通电。</li>
+                    <li>螺线管连续通电不超过 30 s。</li>
+                    <li>读数前等待输出稳定，避免手靠近改变磁场。</li>
+                  </ul>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 -->
+      <section class="step-panel" data-step-panel="data" id="panel-data" role="tabpanel" hidden>
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">STEP 02 / RAW DATA</p>
+              <h2>数据录入</h2>
+              <p>选择标定来源，再录入标准电流与对应电压。可以一键读取模块一的标定结果。</p>
+            </div>
+            <span class="chip chip-aqua" id="cur-data-status">未分析</span>
+          </div>
+          <div class="panel-body">
+            <div class="field-section">
+              <div class="field-section-title"><span class="num">A</span>标定来源</div>
+              <label class="choice-card" style="margin-bottom:12px">
+                <input type="checkbox" data-bind="current.useCalibration" id="cur-use-cal">
+                <div>
+                  <strong>使用模块一“传感器零点与标定”的分析结果</strong>
+                  <span>自动读取 S、U₀、N、L、D 及其不确定度；未完成模块一时可取消勾选，手工输入参数。</span>
+                </div>
+              </label>
+              <div id="calib-summary" class="callout callout-info" style="margin-top:0"></div>
+              <div id="manual-calib" hidden>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="cur-s">灵敏度 S</label>
+                    <div class="input-wrap has-suffix"><input id="cur-s" type="number" inputmode="decimal" step="0.1" min="0.001" data-bind="current.manual.S"><span class="suffix">mV/mT</span></div>
+                  </div>
+                  <div class="field">
+                    <label for="cur-u0">零点 U₀</label>
+                    <div class="input-wrap has-suffix"><input id="cur-u0" type="number" inputmode="decimal" step="0.1" data-bind="current.manual.U0"><span class="suffix">mV</span></div>
+                  </div>
+                  <div class="field">
+                    <label for="cur-n">匝数 N</label>
+                    <div class="input-wrap has-suffix"><input id="cur-n" type="number" inputmode="numeric" step="1" min="1" data-bind="current.manual.N"><span class="suffix">匝</span></div>
+                  </div>
+                  <div class="field">
+                    <label for="cur-l">长度 L</label>
+                    <div class="input-wrap has-suffix"><input id="cur-l" type="number" inputmode="decimal" step="0.1" min="0.1" data-bind="current.manual.L"><span class="suffix">cm</span></div>
+                  </div>
+                  <div class="field">
+                    <label for="cur-d">直径 D</label>
+                    <div class="input-wrap has-suffix"><input id="cur-d" type="number" inputmode="decimal" step="0.1" min="0.1" data-bind="current.manual.D"><span class="suffix">cm</span></div>
+                  </div>
+                  <div class="field">
+                    <label for="cur-srel">S 的相对不确定度</label>
+                    <div class="input-wrap has-suffix"><input id="cur-srel" type="number" inputmode="decimal" step="0.1" min="0" data-bind="current.manual.uSRel"><span class="suffix">%</span></div>
+                  </div>
+                  <div class="field">
+                    <label for="cur-lres">长度测量分辨率</label>
+                    <div class="input-wrap has-suffix"><input id="cur-lres" type="number" inputmode="decimal" step="0.05" min="0" data-bind="current.manual.uLRes"><span class="suffix">cm</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="form-grid" style="margin-top:14px">
+                <div class="field">
+                  <label for="cur-res">万用表分辨率</label>
+                  <div class="input-wrap has-suffix"><input id="cur-res" type="number" inputmode="decimal" step="0.1" min="0" data-bind="current.resolution"><span class="suffix">mV</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-section">
+              <div class="section-subhead">
+                <h3>标准电流—电压数据</h3>
+                <p>建议 I标准 = 0.2, 0.4, …, 1.0 A</p>
+              </div>
+              <div id="current-table"></div>
+              <p class="table-footnote">I标准 由万用表电流档读出；U 为传感器在螺线管中心的输出电压。平台会用 U − U₀ 反推 B 与 I。</p>
+            </div>
+          </div>
+          <div class="panel-foot">
+            <span class="hint">标定参数会随模块一结果实时更新；数据自动保存在工作区。</span>
+            <button type="button" class="btn btn-primary" data-goto="analysis">下一步：自动分析
+              <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 -->
+      <section class="step-panel" data-step-panel="analysis" id="panel-analysis" role="tabpanel" hidden>
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">STEP 03 / ANALYSIS</p>
+              <h2>自动分析</h2>
+              <p>反推电流、比较标准值、拟合斜率并传播不确定度。</p>
+            </div>
+            <span class="chip chip-aqua">目标误差 &lt; 10%</span>
+          </div>
+          <div class="panel-body">
+            <div class="analysis-toolbar">
+              <div class="lead">
+                <span class="lead-icon">
+                  <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16V4M3 16h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M5 13h3l2-5 3 7 3-8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <div><strong>反推电流并与标准值比较</strong><span>输出逐点误差、拟合斜率与 uC(I)</span></div>
+              </div>
+              <div class="tools">
+                <input id="batch-label" class="batch-label-input" type="text" placeholder="批次名称（可选）" aria-label="批次名称">
+                <button id="btn-save-batch" class="btn btn-ghost" type="button" disabled>保存为批次</button>
+                <button id="btn-analyze" class="btn btn-primary" type="button">开始分析</button>
+              </div>
+            </div>
+            <div id="analysis-error" hidden></div>
+            <div id="analysis-stale" hidden></div>
+            <div id="analysis-results"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 -->
+      <section class="step-panel" data-step-panel="batches" id="panel-batches" role="tabpanel" hidden>
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">STEP 04 / REPEATABILITY</p>
+              <h2>多次试验对比</h2>
+              <p>比较不同批次的平均 / 最大相对误差与拟合斜率。</p>
+            </div>
+            <span class="chip chip-mono">MAX 8 BATCHES</span>
+          </div>
+          <div class="panel-body"><div id="batch-area"></div></div>
+        </div>
+      </section>
+
+      <!-- 05 -->
+      <section class="step-panel" data-step-panel="report" id="panel-report" role="tabpanel" hidden>
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">STEP 05 / REPORT</p>
+              <h2>实验报告</h2>
+              <p>汇总反推表、误差表、拟合图与模型偏差说明。</p>
+            </div>
+            <span class="chip chip-aqua">自动汇总</span>
+          </div>
+          <div class="panel-body">
+            <div class="report-layout">
+              <div>
+                <div class="report-meta-grid">
+                  <div class="field"><label for="rep-operator">实验人</label><input id="rep-operator" type="text" data-bind="profile.operator" placeholder="姓名"></div>
+                  <div class="field"><label for="rep-group">小组</label><input id="rep-group" type="text" data-bind="profile.group" placeholder="班级 / 小组"></div>
+                  <div class="field"><label for="rep-date">实验日期</label><input id="rep-date" type="date" data-bind="profile.date"></div>
+                  <div class="field"><label for="rep-device">仪器编号</label><input id="rep-device" type="text" data-bind="profile.device" placeholder="可选"></div>
+                </div>
+                <div class="field" style="margin-top:14px">
+                  <label for="rep-notes">实验备注</label>
+                  <textarea id="rep-notes" class="textarea report-notes" data-bind="profile.notes" placeholder="可记录标准表型号、线圈发热、异常点等。"></textarea>
+                </div>
+                <div class="report-actions">
+                  <button id="btn-generate-report" class="btn btn-primary" type="button">生成实验报告</button>
+                  <button id="btn-preview-report" class="btn btn-ghost" type="button" disabled>预览</button>
+                  <button id="btn-download-md" class="btn btn-ghost" type="button" disabled>下载 .md</button>
+                  <button id="btn-download-zip" class="btn btn-ghost" type="button" disabled>下载报告包 .zip</button>
+                  <button id="btn-delete-report" class="btn btn-ghost btn-subtle-danger" type="button">删除报告</button>
+                </div>
+                <p class="report-hint">若模块一标定发生变化，建议重新分析本模块后再生成报告。</p>
+              </div>
+              <aside class="report-status-card">
+                <h3>报告状态</h3>
+                <p>报告包含理想斜率 1 参考线与逐点不确定度。</p>
+                <div class="report-status-body" id="report-status"></div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/physics.js"></script>
+  <script src="../assets/js/store.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/charts.js"></script>
+  <script src="../assets/js/report.js"></script>
+  <script src="../assets/js/site.js"></script>
+  <script src="../assets/js/module-base.js"></script>
+  <script src="../assets/js/modules/current.js"></script>
+</body>
+</html>

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>模块一 · 传感器零点与标定 | HALL LAB</title>
+  <meta name="description" content="SS49E 零点电压重复测量、螺线管磁场标定、灵敏度与线性度拟合。">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/app.css">
+</head>
+<body data-root="../" data-page="calibration" data-accent="blue">
+  <div id="site-header"></div>
+
+  <main>
+    <section class="module-hero">
+      <div class="module-hero-inner">
+        <div class="module-topline">
+          <a class="back-link" href="../index.html">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H4M8 4L4 8l4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            返回首页
+          </a>
+          <div class="crumbs">HALL LAB / <span>MODULE 01</span></div>
+        </div>
+        <div class="module-hero-grid">
+          <div>
+            <div class="module-kicker">
+              <span class="module-index">01</span>
+              <span class="chip chip-blue">标定基础</span>
+              <span class="chip chip-mono">SS49E · SOLENOID</span>
+            </div>
+            <h1>传感器零点与标定</h1>
+            <p class="module-lead">先让一只霍尔传感器变得“可读数”——重复测零点、用已知螺线管磁场扫电流、拟合 ΔU–B 直线，把输出电压变成可以换算磁场的标尺。</p>
+            <ul class="module-objectives">
+              <li>零点电压与标准差</li>
+              <li>有限长磁场修正</li>
+              <li>灵敏度 S</li>
+              <li>R² 与线性度</li>
+              <li>A/B 类不确定度</li>
+            </ul>
+          </div>
+          <aside class="module-facts">
+            <div class="module-fact"><span>CORE RELATION</span><strong><code>ΔU = S · B</code></strong></div>
+            <div class="module-fact"><span>EXPECTED DATA</span><strong class="big">5 + 10</strong><strong>次零点 / 个电流点</strong></div>
+            <div class="module-fact"><span>OUTPUT</span><strong>S (mV/G · V/T) · R² · 线性度 · u<sub>C</sub></strong></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <div class="module-workspace">
+      <div class="stepper-shell">
+        <div class="steps" data-steps role="tablist" aria-label="实验步骤"></div>
+        <div class="step-progress" aria-hidden="true"><span data-step-progress></span></div>
+      </div>
+
+      <!-- 01 PRINCIPLE -->
+      <section class="step-panel" data-step-panel="principle" id="panel-principle" role="tabpanel">
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">STEP 01 / THEORY</p>
+              <h2>实验原理</h2>
+              <p>用已知磁场检验霍尔测磁原理，并得到 SS49E 的静态标定曲线。</p>
+            </div>
+            <span class="chip chip-blue">标定链起点</span>
+          </div>
+          <div class="panel-body">
+            <div class="principle-grid">
+              <div class="principle-main">
+                <p>线性霍尔传感器在恒定供电下，输出电压与穿过感测面的磁感应强度法向分量近似成正比。SS49E 的输出可写成静态线性模型：</p>
+                <div class="formula-stack">
+                  <div class="formula-card">
+                    <div class="f-label">HALL EFFECT</div>
+                    <div class="f-main">V<sub>H</sub> = K<sub>H</sub> · I · B · cos θ</div>
+                    <div class="f-note">霍尔电压与电流、磁感应强度以及两者夹角余弦有关。</div>
+                  </div>
+                  <div class="formula-card">
+                    <div class="f-label">SS49E STATIC MODEL</div>
+                    <div class="f-main">U = U₀ + S · B<sub>⊥</sub></div>
+                    <div class="f-note">U₀ 为零点电压，S 为灵敏度，B<sub>⊥</sub> 为磁场法向分量。</div>
+                  </div>
+                  <div class="formula-card">
+                    <div class="f-label">SOLENOID CENTRE FIELD</div>
+                    <div class="f-main">B = μ₀NI / √(D² + L²)　(L/D &lt; 10)</div>
+                    <div class="f-main" style="font-size:13px;margin-top:4px">B = μ₀(N/L)·I　(L/D ≥ 10)</div>
+                    <div class="f-note">平台按长径比自动选择模型；L/D ≥ 10 时有限长修正与长螺线管近似相差不足 0.5%。</div>
+                  </div>
+                </div>
+                <div class="var-list">
+                  <div><code>N</code> 螺线管匝数</div>
+                  <div><code>L</code> 螺线管长度 / m</div>
+                  <div><code>D</code> 螺线管直径 / m</div>
+                  <div><code>I</code> 线圈电流 / A</div>
+                  <div><code>U₀</code> 零点电压 / mV</div>
+                  <div><code>S</code> 灵敏度 / mV·mT⁻¹</div>
+                </div>
+                <div class="callout callout-info">
+                  <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v5M10 6.2v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  <div><span class="callout-title">单位换算</span>1 mT = 10 G；1 mV/G = 10 V/T。平台会同时给出 mV/G、mV/mT 与 V/T 三种表示。</div>
+                </div>
+              </div>
+              <aside class="principle-aside">
+                <div class="procedure-card">
+                  <h3>
+                    <svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h10v14H5z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 7h4M8 10h4M8 13h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                    实验步骤
+                  </h3>
+                  <ol class="procedure-list">
+                    <li>远离磁铁和通电螺线管，测零点 U₀，重复 <strong>5 次</strong>，求平均与标准差。</li>
+                    <li>测量螺线管的匝数 N、长度 L 与直径 D。</li>
+                    <li>螺线管串限流电阻和万用表电流档，改变电流 I。</li>
+                    <li>传感器放在螺线管中心，感测面法线沿螺线管轴线。</li>
+                    <li>在 I = 0.1–1.0 A 下记录 U；平台按 L/D 计算理论 B。</li>
+                    <li>作 ΔU = U − U₀ 对 B 的图，线性拟合得到 S、R² 与线性度。</li>
+                  </ol>
+                </div>
+                <div class="aside-card">
+                  <h4>标定结果去向</h4>
+                  <p>S 与 U₀ 会被模块三（非接触电流）和模块五（二维磁场）调用；先完成标定，后面的换算就会自动衔接。</p>
+                  <div class="kbd-row"><code>模块 01 → 03</code><code>模块 01 → 05</code></div>
+                </div>
+                <div class="aside-card">
+                  <h4>操作提醒</h4>
+                  <ul>
+                    <li>螺线管连续通电不超过 30 s，间歇冷却。</li>
+                    <li>万用表先确认 DC V 零点，再切 mV 档读变化量。</li>
+                    <li>传感器感测面与螺线管轴线保持垂直。</li>
+                  </ul>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 DATA -->
+      <section class="step-panel" data-step-panel="data" id="panel-data" role="tabpanel" hidden>
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">STEP 02 / RAW DATA</p>
+              <h2>数据录入</h2>
+              <p>先填螺线管与仪器参数，再录入 5 次零点读数与各组电流—电压。所有改动自动保存。</p>
+            </div>
+            <span class="chip chip-mono" id="cal-data-status">未分析</span>
+          </div>
+          <div class="panel-body">
+            <div class="field-section">
+              <div class="field-section-title"><span class="num">A</span>螺线管与仪器参数</div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="cal-n">匝数 N</label>
+                  <div class="input-wrap has-suffix"><input id="cal-n" type="number" inputmode="numeric" step="1" min="1" data-bind="calibration.solenoid.N"><span class="suffix">匝</span></div>
+                </div>
+                <div class="field">
+                  <label for="cal-l">长度 L</label>
+                  <div class="input-wrap has-suffix"><input id="cal-l" type="number" inputmode="decimal" step="0.1" min="0.1" data-bind="calibration.solenoid.L"><span class="suffix">cm</span></div>
+                </div>
+                <div class="field">
+                  <label for="cal-d">直径 D</label>
+                  <div class="input-wrap has-suffix"><input id="cal-d" type="number" inputmode="decimal" step="0.1" min="0.1" data-bind="calibration.solenoid.D"><span class="suffix">cm</span></div>
+                </div>
+                <div class="field">
+                  <label for="cal-res">万用表分辨率</label>
+                  <div class="input-wrap has-suffix"><input id="cal-res" type="number" inputmode="decimal" step="0.1" min="0" data-bind="calibration.resolution"><span class="suffix">mV</span></div>
+                  <span class="help">用于 B 类不确定度 a/√3。</span>
+                </div>
+                <div class="field">
+                  <label for="cal-fieldrel">磁场模型相对不确定度</label>
+                  <div class="input-wrap has-suffix"><input id="cal-fieldrel" type="number" inputmode="decimal" step="0.1" min="0" data-bind="calibration.fieldRel"><span class="suffix">%</span></div>
+                  <span class="help">由 N、L、D 的几何公差估计。</span>
+                </div>
+              </div>
+              <div class="param-note">
+                <span>当前模型：</span>
+                <span class="model-badge" id="model-badge"><span class="dot"></span><span>—</span></span>
+                <span id="model-note" class="muted">输入 N、L、D 后自动判断。</span>
+              </div>
+            </div>
+
+            <div class="field-section">
+              <div class="section-subhead">
+                <h3>零点电压 U₀ 重复读数 <span class="badge">5×</span></h3>
+                <p>无磁环境 · 每次读数间隔数秒</p>
+              </div>
+              <div id="u0-table"></div>
+              <p class="table-footnote">平台用 5 次读数的平均值作为 U₀，A 类不确定度取 s/√n；不足 5 次会提示，但仍可分析。</p>
+            </div>
+
+            <div class="field-section">
+              <div class="section-subhead">
+                <h3>电流—电压标定数据</h3>
+                <p>建议 I = 0.1, 0.2, …, 1.0 A</p>
+              </div>
+              <div id="cal-table"></div>
+              <p class="table-footnote">U 为万用表 DC mV 档读数；若记录的是总电压，直接录入即可，平台会用 U − U₀ 拟合。</p>
+            </div>
+          </div>
+          <div class="panel-foot">
+            <span class="hint">数据自动保存在工作区；批量粘贴支持从 Excel 直接复制。</span>
+            <button type="button" class="btn btn-primary" data-goto="analysis">下一步：自动分析
+              <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 ANALYSIS -->
+      <section class="step-panel" data-step-panel="analysis" id="panel-analysis" role="tabpanel" hidden>
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">STEP 03 / ANALYSIS</p>
+              <h2>自动分析</h2>
+              <p>计算 B、零点统计、线性拟合与灵敏度不确定度；结果会写入工作区。</p>
+            </div>
+            <span class="chip chip-mono">最小二乘 · k=2</span>
+          </div>
+          <div class="panel-body">
+            <div class="analysis-toolbar">
+              <div class="lead">
+                <span class="lead-icon">
+                  <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16V4M3 16h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M6 13l3.5-4.5 2.5 1.8L16 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <div><strong>拟合 ΔU–B 曲线</strong><span>输出 S、R²、线性度与 A/B 类不确定度</span></div>
+              </div>
+              <div class="tools">
+                <input id="batch-label" class="batch-label-input" type="text" placeholder="批次名称（可选）" aria-label="批次名称">
+                <button id="btn-save-batch" class="btn btn-ghost" type="button" disabled>保存为批次</button>
+                <button id="btn-analyze" class="btn btn-primary" type="button">开始分析</button>
+              </div>
+            </div>
+            <div id="analysis-error" hidden></div>
+            <div id="analysis-stale" hidden></div>
+            <div id="analysis-results"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 BATCHES -->
+      <section class="step-panel" data-step-panel="batches" id="panel-batches" role="tabpanel" hidden>
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">STEP 04 / REPEATABILITY</p>
+              <h2>多次试验对比</h2>
+              <p>把不同次标定保存为批次，比较灵敏度、R²、线性度与零点重复性。</p>
+            </div>
+            <span class="chip chip-mono">MAX 8 BATCHES</span>
+          </div>
+          <div class="panel-body"><div id="batch-area"></div></div>
+        </div>
+      </section>
+
+      <!-- 05 REPORT -->
+      <section class="step-panel" data-step-panel="report" id="panel-report" role="tabpanel" hidden>
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">STEP 05 / REPORT</p>
+              <h2>实验报告</h2>
+              <p>汇总目的、原理、原始数据、拟合图、不确定度与结论，生成可下载的 Markdown 报告。</p>
+            </div>
+            <span class="chip chip-blue">自动汇总</span>
+          </div>
+          <div class="panel-body">
+            <div class="report-layout">
+              <div>
+                <div class="report-meta-grid">
+                  <div class="field"><label for="rep-operator">实验人</label><input id="rep-operator" type="text" data-bind="profile.operator" placeholder="姓名"></div>
+                  <div class="field"><label for="rep-group">小组</label><input id="rep-group" type="text" data-bind="profile.group" placeholder="班级 / 小组"></div>
+                  <div class="field"><label for="rep-date">实验日期</label><input id="rep-date" type="date" data-bind="profile.date"></div>
+                  <div class="field"><label for="rep-device">仪器编号</label><input id="rep-device" type="text" data-bind="profile.device" placeholder="可选"></div>
+                </div>
+                <div class="field" style="margin-top:14px">
+                  <label for="rep-notes">实验备注</label>
+                  <textarea id="rep-notes" class="textarea report-notes" data-bind="profile.notes" placeholder="可记录环境温度、线圈编号、异常现象等；会写入报告附录。"></textarea>
+                </div>
+                <div class="report-actions">
+                  <button id="btn-generate-report" class="btn btn-primary" type="button">生成实验报告</button>
+                  <button id="btn-preview-report" class="btn btn-ghost" type="button" disabled>预览</button>
+                  <button id="btn-download-md" class="btn btn-ghost" type="button" disabled>下载 .md</button>
+                  <button id="btn-download-zip" class="btn btn-ghost" type="button" disabled>下载报告包 .zip</button>
+                  <button id="btn-delete-report" class="btn btn-ghost btn-subtle-danger" type="button">删除报告</button>
+                </div>
+                <p class="report-hint">报告中的图片为生成时的图表快照。若之后修改数据，请重新分析与重新生成，以保证报告与工作区一致。</p>
+              </div>
+              <aside class="report-status-card">
+                <h3>报告状态</h3>
+                <p>报告正文保存在独立工作区键中，刷新不丢失。</p>
+                <div class="report-status-body" id="report-status"></div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/js/physics.js"></script>
+  <script src="../assets/js/store.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/charts.js"></script>
+  <script src="../assets/js/report.js"></script>
+  <script src="../assets/js/site.js"></script>
+  <script src="../assets/js/module-base.js"></script>
+  <script src="../assets/js/modules/calibration.js"></script>
+</body>
+</html>
