@@ -128,6 +128,9 @@
                   <tr><td>斜率标准误</td><td class="num">${U.fmt(a.fit.seSlope, 4)}</td><td>mV/mT（A 类）</td></tr>
                   <tr><td>最大非线性偏差</td><td class="num">${U.fmt(a.fit.nonlinearityPct, 3)}</td><td>% FS</td></tr>
                   <tr><td>线性度</td><td class="num">${U.fmt(a.fit.linearityPct, 3)}</td><td>%</td></tr>
+                  <tr><td>平均绝对残差</td><td class="num">${U.fmt(a.fit.meanAbsResidual, 3)}</td><td>mV（绝对误差）</td></tr>
+                  <tr><td>平均相对残差</td><td class="num">${U.fmt(a.fit.meanRelResidual, 2)}</td><td>%（|残差|/|ΔU|）</td></tr>
+                  <tr><td>最大相对残差</td><td class="num">${U.fmt(a.fit.maxRelResidual, 2)}</td><td>%</td></tr>
                 </tbody>
               </table>
             </div>
@@ -145,8 +148,8 @@
             <details class="result-table-wrap">
               <summary style="padding:12px 15px;font-size:12px;font-weight:600;cursor:pointer">逐点计算值（B、ΔU、拟合值与残差）</summary>
               <table class="result-table">
-                <thead><tr><th>I / A</th><th class="num">B / mT</th><th class="num">ΔU / mV</th><th class="num">拟合 / mV</th><th class="num">残差 / mV</th></tr></thead>
-                <tbody>${a.rows.map(r => `<tr><td>${U.fmt(r.I, 3)}</td><td class="num">${U.fmt(r.B_mT, 4)}</td><td class="num">${U.fmt(r.dU, 2)}</td><td class="num">${U.fmt(r.pred, 2)}</td><td class="num">${U.fmt(r.residual, 2)}</td></tr>`).join('')}</tbody>
+                <thead><tr><th>I / A</th><th class="num">B / mT</th><th class="num">ΔU / mV</th><th class="num">拟合 / mV</th><th class="num">残差 / mV</th><th class="num">相对残差 / %</th></tr></thead>
+                <tbody>${a.rows.map(r => `<tr><td>${U.fmt(r.I, 3)}</td><td class="num">${U.fmt(r.B_mT, 4)}</td><td class="num">${U.fmt(r.dU, 2)}</td><td class="num">${U.fmt(r.pred, 2)}</td><td class="num">${U.fmt(r.residual, 2)}</td><td class="num">${U.fmt(r.relResidualPct, 2)}</td></tr>`).join('')}</tbody>
               </table>
             </details>
           </div>
@@ -219,7 +222,13 @@
       rows.forEach((r, i) => {
         r.pred = fit.fitted[i];
         r.residual = fit.residuals[i];
+        r.relResidualPct = Math.abs(r.dU) > 1e-12 ? Math.abs(r.residual) / Math.abs(r.dU) * 100 : NaN;
       });
+      const absResiduals = rows.map(r => Math.abs(r.residual));
+      const relResiduals = rows.map(r => r.relResidualPct).filter(Number.isFinite);
+      fit.meanAbsResidual = P.mean(absResiduals);
+      fit.meanRelResidual = P.mean(relResiduals);
+      fit.maxRelResidual = relResiduals.length ? Math.max.apply(null, relResiduals) : NaN;
 
       const uA = Number.isFinite(fit.seSlope) ? Math.abs(fit.seSlope) : 0;
       const uBres = P.slopeResolutionUncertainty(resolution, rows.map(r => r.B_mT));

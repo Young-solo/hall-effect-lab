@@ -105,6 +105,8 @@
                   <tr><td>决定系数 R²</td><td class="num">${U.fmt(a.fit.R2, 5)}</td><td>—</td></tr>
                   <tr><td>斜率标准误</td><td class="num">${U.fmt(a.fit.seSlope, 4)}</td><td>mV / (cos θ)</td></tr>
                   <tr><td>残差标准差</td><td class="num">${U.fmt(a.fit.syx, 4)}</td><td>mV</td></tr>
+                  <tr><td>平均绝对残差</td><td class="num">${U.fmt(a.fit.meanAbsResidual, 4)}</td><td>mV（绝对误差）</td></tr>
+                  <tr><td>平均相对残差</td><td class="num">${U.fmt(a.fit.meanRelResidual, 3)}</td><td>%（|残差|/|U|）</td></tr>
                   <tr><td>角度响应系数 k</td><td class="num">${U.fmt(k.V_T, 4)}</td><td>V/T</td></tr>
                   <tr><td>角度响应系数 k</td><td class="num">${U.fmt(k.mV_G, 4)}</td><td>mV/G</td></tr>
                 </tbody>
@@ -126,8 +128,8 @@
             <div class="result-table-wrap">
               <div class="result-table-head"><h3>按角度平均</h3><span>原始 ${a.rows.length} 行</span></div>
               <table class="result-table">
-                <thead><tr><th>θ / °</th><th class="num">cos θ</th><th class="num">U 平均 / mV</th><th class="num">s / mV</th><th class="num">n</th></tr></thead>
-                <tbody>${a.averages.map(r => `<tr><td>${U.fmt(r.theta, 0)}</td><td class="num">${U.fmt(r.cos, 4)}</td><td class="num">${U.fmt(r.Umean, 2)}</td><td class="num">${U.fmt(r.s, 3)}</td><td class="num">${r.n}</td></tr>`).join('')}</tbody>
+                <thead><tr><th>θ / °</th><th class="num">cos θ</th><th class="num">U 平均 / mV</th><th class="num">s / mV</th><th class="num">拟合 / mV</th><th class="num">残差 / mV</th><th class="num">相对残差 / %</th><th class="num">n</th></tr></thead>
+                <tbody>${a.averages.map(r => `<tr><td>${U.fmt(r.theta, 0)}</td><td class="num">${U.fmt(r.cos, 4)}</td><td class="num">${U.fmt(r.Umean, 2)}</td><td class="num">${U.fmt(r.s, 3)}</td><td class="num">${U.fmt(r.pred, 2)}</td><td class="num">${U.fmt(r.residual, 2)}</td><td class="num">${U.fmt(r.relResidualPct, 2)}</td><td class="num">${r.n}</td></tr>`).join('')}</tbody>
               </table>
             </div>
           </div>
@@ -192,6 +194,15 @@
       })).sort((a, b) => a.theta - b.theta);
       if (averages.length < 3) throw new Error('至少需要 3 个不同角度');
       const fit = P.linearFit(averages.map(r => r.cos), averages.map(r => r.Umean));
+      averages.forEach((r, i) => {
+        r.pred = fit.fitted[i];
+        r.residual = fit.residuals[i];
+        r.relResidualPct = Math.abs(r.Umean) > 1e-12 ? Math.abs(r.residual) / Math.abs(r.Umean) * 100 : NaN;
+      });
+      const relResiduals = averages.map(r => r.relResidualPct).filter(Number.isFinite);
+      fit.meanAbsResidual = P.mean(averages.map(r => Math.abs(r.residual)));
+      fit.meanRelResidual = P.mean(relResiduals);
+      fit.maxRelResidual = relResiduals.length ? Math.max.apply(null, relResiduals) : NaN;
       const k = fit.slope / B;
       const uA = Number.isFinite(fit.seSlope) ? Math.abs(fit.seSlope) / B : 0;
       const angleSigma = P.angleSlopeTypeB({

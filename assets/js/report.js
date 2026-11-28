@@ -66,7 +66,7 @@
       ? `有限长修正模型：B = μ₀NI / √(D² + L²)`
       : `长螺线管近似：B = μ₀(N/L)I`;
     const rawRows = a.rows.map((r, i) => [
-      i + 1, n(r.I, 3), n(r.U, 2), n(r.B_mT, 4), n(r.B_G, 2), n(r.dU, 2), n(r.pred, 2), n(r.residual, 2)
+      i + 1, n(r.I, 3), n(r.U, 2), n(r.B_mT, 4), n(r.B_G, 2), n(r.dU, 2), n(r.pred, 2), n(r.residual, 2), n(r.relResidualPct, 2)
     ]);
     const extraReadings = a.u0Readings.map((v, i) => [i + 1, n(v, 2)]);
     const sensRows = [
@@ -76,7 +76,10 @@
       ['拟合截距 b₀', n(a.fit.intercept, 3), 'mV'],
       ['决定系数 R²', n(a.fit.R2, 5), '—'],
       ['线性度', n(a.fit.linearityPct, 2), '%'],
-      ['最大非线性偏差', n(a.fit.nonlinearityPct, 2), '% FS']
+      ['最大非线性偏差', n(a.fit.nonlinearityPct, 2), '% FS'],
+      ['平均绝对残差', n(a.fit.meanAbsResidual, 3), 'mV'],
+      ['平均相对残差', n(a.fit.meanRelResidual, 2), '%'],
+      ['最大相对残差', n(a.fit.maxRelResidual, 2), '%']
     ];
     const uncRows = [
       ['零点电压 U₀', n(u0.mean, 2), n(u0.uA, 3), n(u0.uB, 3), n(u0.uC, 3), n(u0.expanded, 3), 'mV'],
@@ -142,9 +145,9 @@
       '',
       '#### 4.2 电流—电压标定数据与理论磁场',
       '',
-      table(['序号', 'I / A', 'U / mV', 'B / mT', 'B / G', 'ΔU / mV', '拟合值 / mV', '残差 / mV'], rawRows, ['---', '---:', '---:', '---:', '---:', '---:', '---:', '---:']),
+      table(['序号', 'I / A', 'U / mV', 'B / mT', 'B / G', 'ΔU / mV', '拟合值 / mV', '残差 / mV', '相对残差 / %'], rawRows, ['---', '---:', '---:', '---:', '---:', '---:', '---:', '---:', '---:']),
       '',
-      '> 表中 B 由螺线管参数与电流按上述模型计算；ΔU = U − U₀（U₀ 取重复读数平均值）。',
+      '> 表中 B 由螺线管参数与电流按上述模型计算；ΔU = U − U₀（U₀ 取重复读数平均值）。相对残差 = |拟合残差| / |ΔU| × 100%。',
       '',
       '### 五、数据处理与结果',
       '',
@@ -216,7 +219,7 @@
 
   function angleReport(a, meta, images) {
     const k = a.k;
-    const avgRows = a.averages.map(r => [n(r.theta, 0), n(r.cos, 4), n(r.Umean, 2), n(r.s, 3), r.n]);
+    const avgRows = a.averages.map(r => [n(r.theta, 0), n(r.cos, 4), n(r.Umean, 2), n(r.s, 3), n(r.pred, 2), n(r.residual, 2), n(r.relResidualPct, 2), r.n]);
     const rawRows = a.rows.map((r, i) => [i + 1, n(r.theta, 0), n(Math.cos(r.theta * Math.PI / 180), 4), n(r.U, 2)]);
     const conclusions = [
       `拟合斜率 $m = ${n(a.fit.slope, 3)}\\ \\mathrm{mV}$（每单位 cos θ），截距 $b = ${n(a.fit.intercept, 2)}\\ \\mathrm{mV}$，$R^2 = ${n(a.fit.R2, 4)}$。`,
@@ -270,7 +273,7 @@
       '',
       '#### 4.2 按角度平均',
       '',
-      table(['θ / °', 'cos θ', 'U 平均 / mV', '标准差 / mV', '重复次数'], avgRows, ['---:', '---:', '---:', '---:', '---:']),
+      table(['θ / °', 'cos θ', 'U 平均 / mV', '标准差 / mV', '拟合 / mV', '残差 / mV', '相对残差 / %', '重复次数'], avgRows, ['---:', '---:', '---:', '---:', '---:', '---:', '---:', '---:']),
       '',
       '### 五、数据处理与结果',
       '',
@@ -282,6 +285,9 @@
         ['决定系数 R²', n(a.fit.R2, 5), '—'],
         ['斜率标准误', n(a.fit.seSlope, 4), 'mV / (cos θ)'],
         ['残差标准差', n(a.fit.syx, 4), 'mV'],
+        ['平均绝对残差', n(a.fit.meanAbsResidual, 3), 'mV'],
+        ['平均相对残差', n(a.fit.meanRelResidual, 3), '%'],
+        ['最大相对残差', n(a.fit.maxRelResidual, 3), '%'],
         ['角度响应系数 k', n(k.V_T, 4), 'V/T'],
         ['角度响应系数 k', n(k.mV_G, 4), 'mV/G']
       ], ['---', '---:', '---:']),
@@ -522,7 +528,7 @@
   }
 
   function fieldmapReport(a, meta, images) {
-    const rows = a.rows.map((r, i) => [i + 1, n(r.x, 2), n(r.y, 2), n(r.U, 2), n(r.B, 3)]);
+    const rows = a.rows.map((r, i) => [i + 1, n(r.x, 2), n(r.y, 2), n(r.U, 2), n(r.B, 3), n(r.uB, 3), n(r.relU, 1)]);
     const st = a.stats;
     const conclusions = [
       `扫描区域为 x ∈ [${n(a.domain.xmin, 1)}, ${n(a.domain.xmax, 1)}] cm、y ∈ [${n(a.domain.ymin, 1)}, ${n(a.domain.ymax, 1)}] cm，共 ${st.n} 个有效测点。`,
@@ -566,7 +572,7 @@
       '',
       '### 四、原始数据与换算结果',
       '',
-      table(['序号', 'x / cm', 'y / cm', 'U / mV', 'B / mT'], rows, ['---', '---:', '---:', '---:', '---:']),
+      table(['序号', 'x / cm', 'y / cm', 'U / mV', 'B / mT', 'uC(B) / mT', '相对不确定度 / %'], rows, ['---', '---:', '---:', '---:', '---:', '---:', '---:']),
       '',
       '### 五、数据处理与可视化',
       '',
@@ -575,7 +581,9 @@
         ['B 最大值', n(st.Bmax, 3), 'mT'],
         ['B 平均值', n(st.Bmean, 3), 'mT'],
         ['B 平均绝对值', n(st.Babsmean, 3), 'mT'],
-        ['最大局部梯度', n(st.maxGrad, 2), 'mT/cm']
+        ['最大局部梯度', n(st.maxGrad, 2), 'mT/cm'],
+        ['单点 uC(B) 中位数', n(a.medianU, 3), 'mT'],
+        ['单点相对不确定度中位数', n(a.medianRelU, 2), '%']
       ], ['---', '---:', '---:']),
       '',
       images.heatmap ? img(images.heatmap, '二维磁场热图') : '',
@@ -652,8 +660,8 @@
       return {
         name: 'data.csv',
         content: U.toCSV(
-          ['I_A', 'U_mV', 'B_mT', 'B_G', 'dU_mV', 'fit_mV', 'residual_mV'],
-          a.rows.map(r => [r.I, r.U, r.B_mT, r.B_G, r.dU, r.pred, r.residual])
+          ['I_A', 'U_mV', 'B_mT', 'B_G', 'dU_mV', 'fit_mV', 'residual_mV', 'rel_residual_pct'],
+          a.rows.map(r => [r.I, r.U, r.B_mT, r.B_G, r.dU, r.pred, r.residual, r.relResidualPct])
         )
       };
     }
@@ -687,8 +695,8 @@
     return {
       name: 'data.csv',
       content: U.toCSV(
-        ['x_cm', 'y_cm', 'U_mV', 'B_mT'],
-        a.rows.map(r => [r.x, r.y, r.U, r.B])
+        ['x_cm', 'y_cm', 'U_mV', 'B_mT', 'uC_B_mT', 'rel_uncertainty_pct'],
+        a.rows.map(r => [r.x, r.y, r.U, r.B, r.uB, r.relU])
       )
     };
   }

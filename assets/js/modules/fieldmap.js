@@ -257,8 +257,8 @@
           <summary style="padding:12px 15px;font-size:12px;font-weight:600;cursor:pointer">逐点 B 值（${a.rows.length} 行）</summary>
           <div class="table-scroll" style="max-height:320px">
             <table class="result-table">
-              <thead><tr><th>#</th><th class="num">x / cm</th><th class="num">y / cm</th><th class="num">U / mV</th><th class="num">B / mT</th></tr></thead>
-              <tbody>${a.rows.map((r, i) => `<tr><td>${i + 1}</td><td class="num">${U.fmt(r.x, 2)}</td><td class="num">${U.fmt(r.y, 2)}</td><td class="num">${U.fmt(r.U, 2)}</td><td class="num">${U.fmt(r.B, 3)}</td></tr>`).join('')}</tbody>
+              <thead><tr><th>#</th><th class="num">x / cm</th><th class="num">y / cm</th><th class="num">U / mV</th><th class="num">B / mT</th><th class="num">uC(B) / mT</th><th class="num">相对不确定度 / %</th></tr></thead>
+              <tbody>${a.rows.map((r, i) => `<tr><td>${i + 1}</td><td class="num">${U.fmt(r.x, 2)}</td><td class="num">${U.fmt(r.y, 2)}</td><td class="num">${U.fmt(r.U, 2)}</td><td class="num">${U.fmt(r.B, 3)}</td><td class="num">${U.fmt(r.uB, 3)}</td><td class="num">${U.fmt(r.relU, 1)}</td></tr>`).join('')}</tbody>
             </table>
           </div>
         </details>`;
@@ -448,12 +448,12 @@
       const rels = [];
       rows.forEach(r => {
         const uB = Math.hypot(uDelta / calib.S_mV_mT, r.B * calib.uC_S / calib.S_mV_mT);
-        if (Math.abs(r.B) > 1e-9) {
-          const rel = uB / Math.abs(r.B) * 100;
-          if (Number.isFinite(rel) && rel < 1000) rels.push(rel);
-        }
+        r.uB = uB;
+        r.relU = Math.abs(r.B) > 1e-9 ? uB / Math.abs(r.B) * 100 : NaN;
+        if (Number.isFinite(r.relU) && r.relU < 1000) rels.push(r.relU);
       });
       const medianRelU = median(rels);
+      const medianU = median(rows.map(r => r.uB));
 
       const warnings = [];
       if (rows.length < 120) warnings.push(`开题建议扫描 120–150 点；当前 ${rows.length} 点，图面细节可能不足。`);
@@ -472,6 +472,7 @@
         domain,
         stats,
         medianRelU,
+        medianU,
         settings,
         axis: { which, offset: settings.offset },
         warnings
