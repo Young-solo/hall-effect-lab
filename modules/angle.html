@@ -142,15 +142,28 @@
           </div>
           <div class="panel-body">
             <div class="field-section">
-              <div class="field-section-title"><span class="num">A</span>固定条件与读数参数</div>
+              <div class="field-section-title"><span class="num">A</span>零点来源</div>
+              <label class="choice-card" style="margin-bottom:12px">
+                <input type="checkbox" data-bind="angle.useCalibration" id="ang-use-cal">
+                <div>
+                  <strong>使用模块一“传感器零点与标定”的零点电压 U₀</strong>
+                  <span>角度拟合需要零点参考；勾选后自动读取模块一 U₀ 均值及其不确定度，未完成标定时可取消勾选并手工输入。</span>
+                </div>
+              </label>
+              <div id="ang-calib-summary" class="callout callout-info" style="margin-top:0"></div>
+            </div>
+
+            <div class="field-section">
+              <div class="field-section-title"><span class="num">B</span>固定条件与读数参数</div>
               <div class="form-grid">
                 <div class="field">
                   <label for="ang-b">固定磁感应强度 B</label>
                   <div class="input-wrap has-suffix"><input id="ang-b" type="number" inputmode="decimal" step="0.1" min="0.1" data-bind="angle.B"><span class="suffix">mT</span></div>
                 </div>
-                <div class="field">
-                  <label for="ang-u0">零点参考 U₀</label>
+                <div class="field" id="ang-u0-field">
+                  <label for="ang-u0">零点参考 U₀（手工）</label>
                   <div class="input-wrap has-suffix"><input id="ang-u0" type="number" inputmode="decimal" step="0.1" data-bind="angle.u0"><span class="suffix">mV</span></div>
+                  <span class="help">使用模块一标定时此项自动隐藏。</span>
                 </div>
                 <div class="field">
                   <label for="ang-ares">角度分辨率</label>

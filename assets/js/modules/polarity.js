@@ -11,11 +11,63 @@
   document.addEventListener('DOMContentLoaded', () => {
     const state = Store.state.polarity;
     const statusChip = document.getElementById('pol-data-status');
+    const useCalEl = document.getElementById('pol-use-cal');
+    const u0Section = document.getElementById('pol-u0-section');
+    const summaryBox = document.getElementById('pol-calib-summary');
     let u0Table = null;
     let table = null;
 
+    if (typeof state.useCalibration === 'string') {
+      state.useCalibration = state.useCalibration === 'true' || state.useCalibration === '1';
+    }
+    if (useCalEl) useCalEl.checked = !!state.useCalibration;
+
     function inputs() {
-      return { u0Rows: state.u0Rows, rows: state.rows, resolution: state.resolution };
+      return { useCalibration: !!state.useCalibration, u0Rows: state.u0Rows, rows: state.rows, resolution: state.resolution };
+    }
+
+    function getU0Source() {
+      if (state.useCalibration) {
+        const ca = Store.state.calibration.analysis;
+        if (!ca) throw new Error('模块一尚未完成标定分析。请先完成模块一，或取消勾选“使用模块一零点”并手工录入 U₀。');
+        return {
+          stats: ca.u0,
+          readings: ca.u0Readings || [],
+          source: 'calibration',
+          sourceLabel: `模块一标定 · U₀ = ${U.fmt(ca.u0.mean, 2)} mV（n=${ca.u0.n}）`
+        };
+      }
+      const vals = (state.u0Rows || []).map(r => num(r.U)).filter(Number.isFinite);
+      if (!vals.length) throw new Error('请至少录入 1 次零点电压 U₀');
+      const resolution = num(state.resolution);
+      return {
+        stats: P.uncertainty(vals, resolution),
+        readings: vals,
+        source: 'manual',
+        sourceLabel: '手工输入'
+      };
+    }
+
+    function updateSourceUI() {
+      const use = !!state.useCalibration;
+      if (useCalEl) useCalEl.checked = use;
+      if (u0Section) u0Section.hidden = use;
+      if (!summaryBox) return;
+      if (!use) {
+        summaryBox.className = 'callout callout-info';
+        summaryBox.innerHTML = `<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v5M10 6.2v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div><span class="callout-title">当前使用手工零点</span>请在下方零点表中录入无磁环境的 U₀ 重复读数；A/B 类不确定度按该表与分辨率计算。</div>`;
+        return;
+      }
+      const ca = Store.state.calibration.analysis;
+      if (!ca) {
+        summaryBox.className = 'callout callout-warn';
+        summaryBox.innerHTML = `<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3l7.5 13h-15z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 8v4M10 14.4v.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><div><span class="callout-title">模块一还没有标定结果</span>请先完成 <a href="calibration.html">模块一 · 传感器零点与标定</a>，或取消勾选后手工录入零点。</div>`;
+        return;
+      }
+      summaryBox.className = 'callout callout-info';
+      summaryBox.innerHTML = `<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10l4 4 8-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><div><span class="callout-title">已引用模块一零点</span>
+        U₀ = <strong>${U.fmt(ca.u0.mean, 2)} mV</strong> · uA = ${U.fmt(ca.u0.uA, 3)} mV · uB = ${U.fmt(ca.u0.uB, 3)} mV · uC = ${U.fmt(ca.u0.uC, 3)} mV · n = ${ca.u0.n}
+        <br><span class="muted" style="font-size:10.5px">N/S 极响应仍在本页录入；ΔU 将相对模块一 U₀ 计算。</span></div>`;
     }
     function updateStatus() {
       if (!statusChip) return;
@@ -90,7 +142,7 @@
                   <tr class="row-strong"><td>ΔU_S</td><td class="num">${U.fmt(a.dUS.mean, 2)}</td><td class="num">—</td><td class="num">${U.fmt(a.dUS.uA, 3)}</td><td class="num">${U.fmt(a.dUS.uB, 3)}</td><td class="num">${U.fmt(a.dUS.uC, 3)}</td><td class="num">${U.fmt(a.dUS.expanded, 3)}</td></tr>
                 </tbody>
               </table>
-              <div class="result-note">ΔU 的 uA 由 U_N/U_S 与 U₀ 的 A 类分量按方和根合成，uB 同理；判定显著性的阈值为 2uC(ΔU)。</div>
+              <div class="result-note">零点来源：${U.escapeHTML(a.u0_sourceLabel || (a.u0_source === 'calibration' ? '模块一标定' : '手工输入'))}。ΔU 的 uA 由 U_N/U_S 与 U₀ 的 A 类分量按方和根合成，uB 同理；判定显著性的阈值为 2uC(ΔU)。</div>
             </div>
             <div class="result-table-wrap">
               <div class="result-table-head"><h3>逐组判定</h3><span>符号一致率 N ${U.fmt(a.consistencyN, 1)}% · S ${U.fmt(a.consistencyS, 1)}%</span></div>
@@ -127,9 +179,8 @@
     function analyze() {
       const resolution = num(state.resolution);
       if (!(resolution >= 0)) throw new Error('万用表分辨率必须 ≥ 0');
-      const u0vals = (state.u0Rows || []).map(r => num(r.U)).filter(Number.isFinite);
-      if (!u0vals.length) throw new Error('请至少录入 1 次零点电压 U₀');
-      const u0 = P.uncertainty(u0vals, resolution);
+      const u0info = getU0Source();
+      const u0 = u0info.stats;
 
       const rows = [];
       for (const r of state.rows || []) {
@@ -185,7 +236,9 @@
       return {
         module: 'polarity',
         resolution,
-        u0Readings: u0vals,
+        u0Readings: u0info.readings,
+        u0_source: u0info.source,
+        u0_sourceLabel: u0info.sourceLabel,
         u0,
         rows,
         UN: UNstats,
@@ -204,19 +257,21 @@
       return { bars: Charts.svgDataURI(host) };
     }
 
-    function demo() {
+    function demo(base) {
       const rand = P.mulberry32(20261201);
-      const u0Rows = [2249.9, 2250.2, 2250.0, 2250.3, 2250.1].map(v => ({ U: (v + (rand() - .5) * .12).toFixed(2) }));
+      const b = Number.isFinite(base) ? base : 2250.0;
+      const u0Rows = [-0.1, 0.2, 0.0, 0.3, 0.1].map(v => ({ U: (b + v + (rand() - .5) * .12).toFixed(2) }));
       const rows = [];
       for (let i = 0; i < 4; i++) {
-        const UN = 2306.8 + (rand() - .5) * 1.2;
-        const US = 2193.6 + (rand() - .5) * 1.2;
+        const UN = b + 56.8 + (rand() - .5) * 1.2;
+        const US = b - 56.4 + (rand() - .5) * 1.2;
         rows.push({ UN: UN.toFixed(2), US: US.toFixed(2), dist: '1.0' });
       }
       return { u0Rows, rows };
     }
 
     updateStatus();
+    updateSourceUI();
 
     const module = window.HallModule.create({
       key: 'polarity',
@@ -234,7 +289,10 @@
         { key: 'consistency', label: '判定一致率', unit: '%', digits: 1, includeZero: false, target: { value: 80, label: '目标 80%' }, description: 'N/S 两种判定中较低的逐组符号一致率', get: a => Math.min(a.consistencyN, a.consistencyS) },
         { key: 'uC', label: 'uC(ΔU_N)', unit: 'mV', digits: 3, includeZero: true, description: 'N 极电压增量的合成标准不确定度', get: a => a.dUN.uC }
       ],
-      onInput: () => updateStatus(),
+      onInput: (path) => {
+        if (path === 'polarity.useCalibration') updateSourceUI();
+        updateStatus();
+      },
       onRefresh: updateStatus,
       onReady: () => {
         u0Table = new U.EditableTable({
@@ -274,8 +332,22 @@
         const wrap = document.getElementById('pol-table');
         wrap.insertAdjacentHTML('afterend', '<div class="btn-row" style="margin-top:10px"><button type="button" class="btn btn-ghost btn-sm" id="pol-demo-all">一键载入演示数据</button><span class="muted" style="font-size:10.5px">N 极电压升高、S 极降低，模拟稳定判定。</span></div>');
         document.getElementById('pol-demo-all').addEventListener('click', () => {
-          const d = demo();
-          u0Table.setRows(d.u0Rows);
+          let base;
+          if (state.useCalibration) {
+            try {
+              base = getU0Source().stats.mean;
+            } catch (e) {
+              state.useCalibration = false;
+              updateSourceUI();
+              base = num(state.u0Rows[0] && state.u0Rows[0].U);
+              if (!Number.isFinite(base)) base = 2250;
+            }
+          } else {
+            base = num(state.u0Rows[0] && state.u0Rows[0].U);
+            if (!Number.isFinite(base)) base = 2250;
+          }
+          const d = demo(base);
+          if (!state.useCalibration) u0Table.setRows(d.u0Rows);
           table.setRows(d.rows);
           state.dataSource = 'demo';
           Store.touch('polarity-demo');

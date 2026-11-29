@@ -137,7 +137,18 @@
           </div>
           <div class="panel-body">
             <div class="field-section">
-              <div class="field-section-title"><span class="num">A</span>读数参数</div>
+              <div class="field-section-title"><span class="num">A</span>零点来源</div>
+              <label class="choice-card" style="margin-bottom:12px">
+                <input type="checkbox" data-bind="polarity.useCalibration" id="pol-use-cal">
+                <div>
+                  <strong>使用模块一“传感器零点与标定”的零点电压 U₀</strong>
+                  <span>勾选后自动读取模块一 U₀ 均值与 A/B 类不确定度，并隐藏本页零点表；未完成标定时可取消勾选，手工录入多次 U₀。</span>
+                </div>
+              </label>
+              <div id="pol-calib-summary" class="callout callout-info" style="margin-top:0"></div>
+            </div>
+            <div class="field-section">
+              <div class="field-section-title"><span class="num">B</span>读数参数</div>
               <div class="form-grid">
                 <div class="field">
                   <label for="pol-res">万用表分辨率</label>
@@ -146,12 +157,13 @@
                 </div>
               </div>
             </div>
-            <div class="field-section">
+            <div class="field-section" id="pol-u0-section">
               <div class="section-subhead">
                 <h3>零点电压 U₀</h3>
                 <p>无磁环境 · 建议 5 次</p>
               </div>
               <div id="pol-u0-table"></div>
+              <p class="table-footnote">使用模块一零点时本节自动隐藏；切回手工后仍保留原有读数。</p>
             </div>
             <div class="field-section">
               <div class="section-subhead">

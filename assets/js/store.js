@@ -53,6 +53,7 @@
         analysisAt: null
       },
       angle: {
+        useCalibration: true,
         B: '4.0',
         u0: '2250',
         angleRes: '0.5',
@@ -73,6 +74,7 @@
         analysisAt: null
       },
       polarity: {
+        useCalibration: true,
         u0Rows: emptyRows(5, ['U']),
         rows: emptyRows(3, ['UN', 'US', 'dist']),
         resolution: '0.1',

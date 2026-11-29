@@ -11,8 +11,15 @@
   document.addEventListener('DOMContentLoaded', () => {
     const state = Store.state.angle;
     const statusChip = document.getElementById('ang-data-status');
+    const useCalEl = document.getElementById('ang-use-cal');
+    const u0Field = document.getElementById('ang-u0-field');
+    const summaryBox = document.getElementById('ang-calib-summary');
     let table = null;
 
+    if (typeof state.useCalibration === 'string') {
+      state.useCalibration = state.useCalibration === 'true' || state.useCalibration === '1';
+    }
+    if (useCalEl) useCalEl.checked = !!state.useCalibration;
     state.dataSource = 'simulation';
     Store.touch('angle-source');
 
@@ -20,9 +27,55 @@
 
     function inputs() {
       return {
+        useCalibration: !!state.useCalibration,
         B: state.B, u0: state.u0, angleRes: state.angleRes,
         resolution: state.resolution, fieldRel: state.fieldRel, rows: state.rows
       };
+    }
+
+    function getU0Source() {
+      if (state.useCalibration) {
+        const ca = Store.state.calibration.analysis;
+        if (!ca) throw new Error('模块一尚未完成标定分析。请先完成模块一，或取消勾选“使用模块一零点”并手工输入 U₀。');
+        return {
+          value: ca.u0.mean,
+          uC: ca.u0.uC,
+          source: 'calibration',
+          sourceLabel: `模块一标定 · U₀ = ${U.fmt(ca.u0.mean, 2)} mV（n=${ca.u0.n}）`,
+          calibration: ca
+        };
+      }
+      const v = num(state.u0);
+      if (!Number.isFinite(v)) throw new Error('手工输入的零点参考 U₀ 必须是数值');
+      return {
+        value: v,
+        uC: Math.max(0, num(state.resolution) || 0) / Math.sqrt(3),
+        source: 'manual',
+        sourceLabel: `手工输入 · U₀ = ${U.fmt(v, 2)} mV`,
+        calibration: null
+      };
+    }
+
+    function updateSourceUI() {
+      const use = !!state.useCalibration;
+      if (useCalEl) useCalEl.checked = use;
+      if (u0Field) u0Field.hidden = use;
+      if (!summaryBox) return;
+      if (!use) {
+        summaryBox.className = 'callout callout-info';
+        summaryBox.innerHTML = `<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v5M10 6.2v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div><span class="callout-title">当前使用手工零点</span>请在“固定条件与读数参数”中填写 U₀；角度拟合仍会自由估计截距，U₀ 仅作为零点对照与报告来源。</div>`;
+        return;
+      }
+      const ca = Store.state.calibration.analysis;
+      if (!ca) {
+        summaryBox.className = 'callout callout-warn';
+        summaryBox.innerHTML = `<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3l7.5 13h-15z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 8v4M10 14.4v.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><div><span class="callout-title">模块一还没有标定结果</span>请先完成 <a href="calibration.html">模块一 · 传感器零点与标定</a>，或取消勾选后手工输入 U₀。</div>`;
+        return;
+      }
+      summaryBox.className = 'callout callout-info';
+      summaryBox.innerHTML = `<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10l4 4 8-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><div><span class="callout-title">已引用模块一零点</span>
+        U₀ = <strong>${U.fmt(ca.u0.mean, 2)} mV</strong> · uC = ${U.fmt(ca.u0.uC, 3)} mV · n = ${ca.u0.n} · 零点标准差 s = ${U.fmt(ca.u0.s, 3)} mV
+        <br><span class="muted" style="font-size:10.5px">模块一 S = ${U.fmt(ca.sensitivity.mV_mT, 3)} mV/mT · ${ca.model.type === 'finite' ? '有限长修正' : '长螺线管近似'} · 标定数据：${ca.dataSource === 'demo' ? '演示数据' : '实测录入'}。角度模块只用 U₀，B 仍由本页输入。</span></div>`;
     }
 
     function updateStatus() {
@@ -140,6 +193,7 @@
                 <li>U 与 cos θ 的拟合斜率 m = <strong>${U.fmt(a.fit.slope, 3)} mV</strong>，R² = <strong>${U.fmt(a.fit.R2, 4)}</strong>。</li>
                 <li>角度响应系数 k = <strong>${U.fmt(k.V_T, 3)} V/T</strong>（${U.fmt(k.mV_G, 3)} mV/G）。</li>
                 <li>90° 预测输出 ${U.fmt(a.fit.intercept, 2)} mV，与零点 ${U.fmt(a.u0_ref, 2)} mV 相差 ${U.fmt(a.fit.intercept - a.u0_ref, 2)} mV。</li>
+                <li>零点参考来源：<strong>${a.u0_source === 'calibration' ? '模块一标定结果' : '手工输入'}</strong>（U₀ = ${U.fmt(a.u0_ref, 2)} mV）。</li>
                 <li>${pass ? '数据支持“输出只对磁场法向分量敏感”的理论预期。' : '线性度不足，建议检查角度设置与读数噪声。'}</li>
               </ul>
             </div>
@@ -157,9 +211,9 @@
 
     function analyze() {
       const B = num(state.B);
-      const u0ref = num(state.u0);
+      const u0info = getU0Source();
+      const u0ref = u0info.value;
       if (!(B > 0)) throw new Error('固定磁感应强度 B 必须为正数');
-      if (!Number.isFinite(u0ref)) throw new Error('零点参考 U₀ 必须是数值');
       const angleRes = num(state.angleRes);
       const resolution = num(state.resolution);
       const fieldRel = num(state.fieldRel);
@@ -225,7 +279,7 @@
       if (!averages.some(r => Math.abs(r.theta - 90) < 1e-9)) warnings.push('缺少 90° 读数；该点用于检验输出是否回到零点。');
       if (fit.slope <= 0) warnings.push('拟合斜率为非正，请检查角度定义或传感器方向。');
       if (fit.R2 < 0.98) warnings.push(`R² = ${U.fmt(fit.R2, 4)}，低于预期指标 0.98。`);
-      const bUnc = Math.hypot(Number.isFinite(fit.seIntercept) ? fit.seIntercept : 0, resolution / Math.sqrt(3));
+      const bUnc = Math.hypot(Number.isFinite(fit.seIntercept) ? fit.seIntercept : 0, u0info.uC || resolution / Math.sqrt(3));
       if (Math.abs(fit.intercept - u0ref) > 2 * bUnc) {
         warnings.push(`拟合零点 ${U.fmt(fit.intercept, 2)} mV 与参考零点 ${U.fmt(u0ref, 2)} mV 相差较大（约 ${U.fmt(Math.abs(fit.intercept - u0ref) / (bUnc || 1), 1)} u）。`);
       }
@@ -237,6 +291,9 @@
         B_mT: B,
         B_rel: fieldRel,
         u0_ref: u0ref,
+        u0_uC: u0info.uC,
+        u0_source: u0info.source,
+        u0_sourceLabel: u0info.sourceLabel,
         angleRes,
         resolution,
         rows,
@@ -260,10 +317,13 @@
       return { fit: Charts.svgDataURI(host) };
     }
 
-    function demoRows() {
+    function demoRows(u0Override) {
       const rand = P.mulberry32(20261129);
       const B = num(state.B) || 4.2;
-      const u0 = num(state.u0) || 2250;
+      let u0 = Number.isFinite(u0Override) ? u0Override : null;
+      if (u0 === null) {
+        try { u0 = getU0Source().value; } catch (e) { u0 = num(state.u0) || 2250; }
+      }
       const k = 10.18; // mV/mT
       const rows = [];
       for (let deg = 0; deg <= 90; deg += 10) {
@@ -276,6 +336,7 @@
     }
 
     updateStatus();
+    updateSourceUI();
 
     const module = window.HallModule.create({
       key: 'angle',
@@ -293,7 +354,10 @@
         { key: 'b', label: '拟合零点', unit: 'mV', digits: 2, includeZero: false, description: '拟合 U–cos θ 的截距', get: a => a.fit.intercept },
         { key: 'slope', label: '拟合斜率 m', unit: 'mV', digits: 3, includeZero: false, description: '每单位 cos θ 的电压变化', get: a => a.fit.slope }
       ],
-      onInput: () => updateStatus(),
+      onInput: (path) => {
+        if (path === 'angle.useCalibration') updateSourceUI();
+        updateStatus();
+      },
       onRefresh: updateStatus,
       onReady: () => {
         table = new U.EditableTable({
@@ -316,7 +380,17 @@
         const wrap = document.getElementById('angle-table');
         wrap.insertAdjacentHTML('afterend', '<div class="btn-row" style="margin-top:10px"><button type="button" class="btn btn-ghost btn-sm" id="ang-demo-all">一键载入 30 行仿真数据</button><span class="muted" style="font-size:10.5px">数据由平台生成，仅用于验证理论。</span></div>');
         document.getElementById('ang-demo-all').addEventListener('click', () => {
-          table.setRows(demoRows());
+          let u0v;
+          try {
+            u0v = getU0Source().value;
+          } catch (e) {
+            state.useCalibration = false;
+            state.u0 = '2250';
+            if (useCalEl) useCalEl.checked = false;
+            updateSourceUI();
+            u0v = 2250;
+          }
+          table.setRows(demoRows(u0v));
           setSim();
           updateStatus();
           U.toast('已载入仿真数据：10 个角度 × 3 次重复', 'info');

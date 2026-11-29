@@ -258,12 +258,15 @@
       table(['参数', '数值', '单位'], [
         ['固定磁感应强度 B', n(a.B_mT, 3), 'mT'],
         ['B 的相对不确定度', n(a.B_rel, 2), '%'],
+        ['零点来源', a.u0_source === 'calibration' ? '模块一标定结果' : '手工输入', '—'],
         ['零点参考 U₀', n(a.u0_ref, 2), 'mV'],
         ['角度分辨率', n(a.angleRes, 3), '°'],
         ['电压分辨率', n(a.resolution, 2), 'mV'],
         ['角度点数', String(a.averages.length), '个'],
         ['原始读数行数', String(a.rows.length), '行']
       ]),
+      '',
+      `> 零点参考来自${a.u0_source === 'calibration' ? '模块一“传感器零点与标定”的分析结果' : '本模块手工输入'}；U₀ = ${n(a.u0_ref, 2)} mV${Number.isFinite(a.u0_uC) ? `，uC(U₀) ≈ ${n(a.u0_uC, 3)} mV` : ''}。角度拟合仍自由估计截距 b，便于检验两者是否一致。`,
       '',
       '### 四、原始数据',
       '',
@@ -473,11 +476,14 @@
       '### 三、实验参数与条件',
       '',
       table(['参数', '数值', '单位'], [
+        ['零点来源', a.u0_source === 'calibration' ? '模块一标定结果' : '手工输入', '—'],
         ['零点重复次数', String(a.u0.n), '次'],
         ['N/S 重复组数', String(a.rows.length), '组'],
         ['万用表分辨率', n(a.resolution, 2), 'mV'],
         ['典型靠近距离', a.meanDistance == null ? '—' : n(a.meanDistance, 1), 'cm']
       ]),
+      '',
+      `> 零点参考来自${a.u0_source === 'calibration' ? '模块一“传感器零点与标定”的分析结果' : '本模块手工录入'}；U₀ = ${n(a.u0.mean, 2)} mV，uC(U₀) ≈ ${n(a.u0.uC, 3)} mV，n = ${a.u0.n}。`,
       '',
       '### 四、原始数据',
       '',

@@ -220,6 +220,80 @@
       </div>
     </section>
 
+    <!-- ============ TRADITIONAL HALL EFFECT ============ -->
+    <section class="section traditional-section" id="traditional">
+      <div class="container">
+        <div class="traditional-layout">
+          <div class="traditional-copy">
+            <p class="eyebrow">TRADITIONAL HALL EFFECT / 传统原理</p>
+            <h2>先把传统霍尔效应讲清楚，<br>再看平台把这条链条延长到了哪里</h2>
+            <p class="traditional-lead">
+              传统实验把半导体薄片置于磁场中，通工作电流 I<sub>S</sub>。载流子在洛伦兹力作用下侧向偏转，在样品两侧积累电荷并形成霍尔电场 E<sub>H</sub>；当电场力与洛伦兹力平衡时，两侧形成稳定的霍尔电压 V<sub>H</sub>。
+            </p>
+            <div class="t-formulas">
+              <div class="t-formula">
+                <span>洛伦兹力与霍尔电场平衡</span>
+                <code>eE<sub>H</sub> = e v B</code>
+              </div>
+              <div class="t-formula">
+                <span>霍尔电压</span>
+                <code>V<sub>H</sub> = E<sub>H</sub>b = (1/ne)·(I<sub>S</sub>B/d) = R<sub>H</sub>I<sub>S</sub>B/d</code>
+              </div>
+              <div class="t-formula">
+                <span>霍尔系数</span>
+                <code>R<sub>H</sub> = 1/(ne)</code>
+              </div>
+              <div class="t-formula">
+                <span>载流子浓度</span>
+                <code>n = 1/(|R<sub>H</sub>|e)</code>
+              </div>
+              <div class="t-formula">
+                <span>电导率与迁移率</span>
+                <code>σ = neμ　→　μ = |R<sub>H</sub>|σ</code>
+              </div>
+              <div class="t-formula">
+                <span>对称测量法</span>
+                <code>V<sub>H</sub> = (V<sub>1</sub> − V<sub>2</sub> + V<sub>3</sub> − V<sub>4</sub>)/4</code>
+              </div>
+            </div>
+            <div class="traditional-notes">
+              <p><strong>导电类型：</strong>由 V<sub>H</sub> / R<sub>H</sub> 的正负判断半导体是 N 型（电子导电）还是 P 型（空穴导电）。</p>
+              <p><strong>对称测量：</strong>通过改变电流与磁场方向进行四次读数，消去失调电压、热电势等副效应；V<sub>1</sub>–V<sub>4</sub> 的具体接线与符号约定以实验手册为准。</p>
+            </div>
+            <div class="callout callout-info" style="margin-bottom:0">
+              <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v5M10 6.2v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <div><span class="callout-title">传统实验的重点</span>它是“原理验证”型实验：测霍尔电压、判导电类型、算载流子浓度与迁移率，核心是把霍尔效应本身测准。</div>
+            </div>
+            <p class="traditional-source">传统公式整理自课程实验资料；平台部分为后续模块的数字化实现。</p>
+          </div>
+          <aside class="traditional-compare">
+            <div class="compare-head">
+              <span class="compare-kicker">FROM PRINCIPLE TO PLATFORM</span>
+              <h3>传统实验 → 本平台的创新工作</h3>
+              <p>保留同一套霍尔物理，把“单点测量”扩展为“标定—检验—应用—成像”的完整链条。</p>
+            </div>
+            <div class="compare-table-wrap">
+              <table class="compare-table">
+                <thead><tr><th>维度</th><th>传统霍尔实验</th><th>HALL LAB 平台</th></tr></thead>
+                <tbody>
+                  <tr><td>被测对象</td><td>半导体薄片</td><td>SS49E 集成线性霍尔传感器</td></tr>
+                  <tr><td>核心测量</td><td>V<sub>H</sub> → R<sub>H</sub>、载流子类型/浓度/迁移率</td><td>U₀、S、R²、线性度与 A/B 类不确定度</td></tr>
+                  <tr><td>磁场来源</td><td>电磁铁或已知磁场</td><td>自制螺线管 + 永磁体</td></tr>
+                  <tr><td>实验链条</td><td>单点原理验证</td><td>标定 → 角度检验 → 非接触电流 → 磁极识别 → 二维成像</td></tr>
+                  <tr><td>数据处理</td><td>手工记录、Matlab 拟合</td><td>自动拟合、批次对比、误差分析、Markdown/ZIP 报告</td></tr>
+                  <tr><td>结果形态</td><td>公式与曲线</td><td>可持久化的工作区 + 可交互磁场图 + 可归档报告</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="innovation-strip">
+              <span>标定</span><span>角度响应</span><span>非接触电流</span><span>磁极识别</span><span>二维磁场</span>
+            </div>
+            <p class="compare-foot">传统公式是本平台的物理基础；模块 01–05 则把它变成可标定、可检验、可应用、可成像的实验系统。</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ MODULES ============ -->
     <section class="section modules-section" id="modules">
       <div class="container">
