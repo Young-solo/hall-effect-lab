@@ -340,7 +340,7 @@
 
     const module = window.HallModule.create({
       key: 'angle',
-      emptyText: '在“数据录入”中填写固定磁场、参考零点与 0°–90° 的读数（或一键载入仿真数据），然后开始分析。',
+      emptyText: '在“数据录入”中填写固定磁场与 0°–90° 读数；零点可引用模块一或手工输入（或一键载入仿真数据），然后开始分析。',
       inputs,
       analyze,
       renderAnalysis,

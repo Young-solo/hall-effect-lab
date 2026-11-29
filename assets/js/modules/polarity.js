@@ -275,7 +275,7 @@
 
     const module = window.HallModule.create({
       key: 'polarity',
-      emptyText: '录入零点重复读数与至少 1 组 N/S 极电压，然后点击“开始分析”。',
+      emptyText: '录入至少 1 组 N/S 极电压；零点可引用模块一或手工录入，然后点击“开始分析”。',
       inputs,
       analyze,
       renderAnalysis,

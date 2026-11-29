@@ -1363,3 +1363,6 @@ details > summary { list-style: none; }
 }
 
 .traditional-source { margin-top: 10px; font-size: 10px; color: var(--muted); }
+
+.traditional-vars { margin: -6px 0 14px; font-size: 10.5px; line-height: 1.8; color: var(--muted); }
+.traditional-vars code { font-family: var(--mono); font-size: 10px; color: var(--ink-3); background: rgba(255,255,255,.7); border: 1px solid var(--line-soft); border-radius: 4px; padding: 1px 4px; }
